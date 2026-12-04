@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Him Lam Cashflow Terminal — XML Excel Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip 3.10.1 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#0b0f19',
+              card: '#111827',
+              border: '#1f2937',
+              accent: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn hiện đại */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.6);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-terminal-bg dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-emerald-500/30">
+
+  <!-- THANH CÔNG CỤ TRÊN CÙNG (TOP BAR) -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tên Ứng Dụng -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight">Him Lam Cashflow Terminal</h1>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">XML Patcher v3.2</span>
+          </div>
+          <p id="fileStatusText" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[260px] sm:max-w-md">
+            Chưa nạp tệp báo cáo (.xlsx) — Kéo thả hoặc bấm Mở File
+          </p>
+        </div>
+      </div>
+
+      <!-- Nhóm Nút Thao Tác File & Hệ Thống -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Input file ẩn làm fallback -->
+        <input type="file" id="fallbackFileInput" accept=".xlsx" class="hidden" />
+
+        <button id="btnOpenFile" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-700 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path>
+          </svg>
+          <span>Mở File Excel (.xlsx)</span>
+        </button>
+
+        <button id="btnSaveDirect" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm shadow-emerald-600/20 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+          </svg>
+          <span>Ghi Lên File Gốc</span>
+        </button>
+
+        <button id="btnDownloadUpdated" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm shadow-blue-600/20 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Tải File Đã Cập Nhật (.xlsx)</span>
+        </button>
+
+        <button id="btnUndo" disabled title="Hoàn tác thao tác vừa nhập" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+          </svg>
+          <span class="hidden md:inline">Hoàn tác</span>
+        </button>
+
+        <button id="btnThemeToggle" title="Đổi giao diện Tối / Sáng" class="p-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          <!-- Icon Mặt trời (hiện khi Dark Mode) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <!-- Icon Mặt trăng (hiện khi Light Mode) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KHU VỰC THÔNG BÁO (TOAST / ALERT BANNER) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MÀN HÌNH CHÀO / DROPZONE KHI CHƯA NẠP FILE -->
+  <main id="emptyState" class="flex-1 flex items-center justify-center p-6">
+    <div id="dropZone" class="max-w-2xl w-full rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-10 text-center transition-all hover:border-emerald-500 dark:hover:border-emerald-500 group cursor-pointer">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold mb-2">Nạp File Báo Cáo Doanh Thu Tháng (.xlsx)</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+        Kéo thả tệp <span class="font-mono text-emerald-600 dark:text-emerald-400">BÁO CÁO DOANH THU THÁNG...xlsx</span> vào đây hoặc nhấn nút bên dưới.<br/>
+        Hệ thống sẽ phân tích trực tiếp cấu trúc XML, bảo toàn 100% định dạng gốc, công thức bảng <span class="font-mono">Table2</span> và cập nhật chuẩn xác cột <strong>TỔNG THU</strong>.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="btnEmptyOpen" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+          Chọn File Excel Từ Máy Tính
+        </button>
+      </div>
+      <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-start gap-2">
+          <span class="text-emerald-500 font-bold">✓</span>
+          <span>Giữ nguyên style, merged cells, Table2 & công thức gốc</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-emerald-500 font-bold">✓</span>
+          <span>Đồng bộ cache &lt;v&gt; cho C7:C37, C38 &amp; fullCalcOnLoad</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-emerald-500 font-bold">✓</span>
+          <span>Ghi đè trực tiếp file gốc hoặc xuất bản sao tức thì</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- KHÔNG GIAN LÀM VIỆC CHÍNH (WORKBENCH) -->
+  <main id="workspace" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- THANH CHUYỂN ĐỔI SHEET & TRẠNG THÁI ĐỒNG BỘ -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center gap-1.5">
+        <button data-sheet="CHI PHI CHI TIẾT" class="sheet-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+          1. CHI PHI CHI TIẾT
+        </button>
+        <button data-sheet="BS KHANH" class="sheet-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          2. BS KHANH
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 px-2 text-xs">
+        <span id="dirtyBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-medium">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          Có thay đổi chưa lưu
+        </span>
+        <span id="detectedSheetsBadge" class="font-mono text-slate-500 dark:text-slate-400"></span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: SHEET "CHI PHI CHI TIẾT"                                      -->
+    <!-- ===================================================================== -->
+    <section id="viewChiPhi" class="space-y-5">
+      <!-- 4 THẺ KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Tổng Thu Tháng (C38)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C7:C37)</span>
+          </div>
+          <div id="kpiCpTongThu" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
+          <div id="kpiCpThuSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM: 0 | CK: 0</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Tổng Chi Bảng Ngày (C39)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">F38 + M38</span>
+          </div>
+          <div id="kpiCpTongChi" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
+          <div id="kpiCpChiSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (F38): 0 | CK (M38): 0</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Tổng Chi Tiết PK (C60)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">Dòng 61+</span>
+          </div>
+          <div id="kpiCpChiTietPk" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
+          <div id="kpiCpChiTietCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 khoản chi đã liệt kê</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Đối Soát Lệch (E59)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">F38 - C60</span>
+          </div>
+          <div id="kpiCpLech" class="text-xl sm:text-2xl font-bold font-mono tabular-nums">0 ₫</div>
+          <div id="kpiCpLechStatus" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đang kiểm tra khớp số...</div>
+        </div>
+      </div>
+
+      <!-- BỐ CỤC CHÍNH 2 CỘT: TRÁI (NHẬP LIỆU) - PHẢI (BẢNG CHI TIẾT & 31 NGÀY) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        
+        <!-- CỘT TRÁI (5/12): FORM NHẬP KHOẢN CHI & CHỐT THU QUỸ NGÀY -->
+        <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Tabs bên trái -->
+          <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+            <button id="tabLeftExpense" class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900 transition cursor-pointer">
+              + Nhập Khoản Chi
+            </button>
+            <button id="tabLeftDaily" class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">
+              Chốt Thu &amp; Quỹ Ngày
+            </button>
+          </div>
+
+          <!-- FORM 1: + NHẬP KHOẢN CHI -->
+          <form id="formAddExpense" class="p-5 space-y-4">
+            <input type="hidden" id="expEditRowIndex" value="" />
+            <div id="expEditBanner" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs">
+              <span>Đang sửa khoản chi tại <strong>Dòng <span id="expEditRowLabel"></span></strong></span>
+              <button type="button" id="btnCancelEditExp" class="underline font-semibold cursor-pointer">Hủy sửa</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Ngày phát sinh (Dòng 7–37)</label>
+                <select id="expDaySelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Phân bổ lên cột bảng ngày</label>
+                <select id="expTargetCol" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="H">Cột H — CHI KHÁC (Tiền mặt)</option>
+                  <option value="G">Cột G — TIỀN CƠM (Tiền mặt)</option>
+                  <option value="M">Cột M — CHI CHUYỂN KHOẢN</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nội dung khoản chi (Cột B — Dòng 61+)</label>
+              <input type="text" id="expDesc" required placeholder="VD: TIỀN GIẶT ỦI, MUA VẬT TƯ Y TẾ..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Số tiền chi (VNĐ)</label>
+              <input type="text" id="expAmount" required inputmode="numeric" placeholder="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-base font-mono font-bold text-rose-600 dark:text-rose-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="pt-1 flex items-center gap-2">
+              <button type="submit" id="btnSubmitExp" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                Lưu Khoản Chi &amp; Cộng Bảng Ngày
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              * Khi lưu, hệ thống tự động ghi vào danh sách chi tiết phía dưới (từ dòng 61 trở đi), đồng thời cộng dồn số tiền vào cột tương ứng (G/H/M) của ngày được chọn và tính lại <strong>TỔNG CHI (F)</strong>, <strong>CÒN LẠI (O)</strong>.
+            </p>
+          </form>
+
+          <!-- FORM 2: CHỐT THU & QUỸ NGÀY -->
+          <form id="formDailyCashflow" class="hidden p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Chọn Ngày Chốt Số Liệu</label>
+              <select id="dailyDaySelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+
+            <!-- Doanh thu TM & CK -->
+            <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
+              <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">1. Doanh Thu Trong Ngày</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Tiền mặt (Cột D)</label>
+                  <input type="text" id="inTm" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Chuyển khoản (Cột E)</label>
+                  <input type="text" id="inCk" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Thu thêm khác (Cột P)</label>
+                <input type="text" id="inThuThem" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Các khoản chi phát sinh & bàn giao quỹ -->
+            <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+              <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">2. Chi Phát Sinh &amp; Bàn Giao Quỹ</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi dược (Cột I)</label>
+                  <input type="text" id="inChiDuoc" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nợ gói (Cột J)</label>
+                  <input type="text" id="inNoGoi" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nộp ngân hàng (Cột K)</label>
+                  <input type="text" id="inNopNh" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi sếp (Cột L)</label>
+                  <input type="text" id="inChiSep" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi chuyển khoản (Cột M)</label>
+                  <input type="text" id="inChiCk" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Tiền thuốc (Cột N)</label>
+                  <input type="text" id="inTienThuoc" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-700">
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">Tiền cơm (Cột G - chỉ đọc/sửa nhanh)</label>
+                  <input type="text" id="inTienCom" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">Chi khác (Cột H - chỉ đọc/sửa nhanh)</label>
+                  <input type="text" id="inChiKhac" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Xem trước real-time -->
+            <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 grid grid-cols-2 gap-3">
+              <div>
+                <div class="text-[11px] text-slate-400">Xem trước TỔNG THU (C = D+E)</div>
+                <div id="previewTongThu" class="text-base font-bold font-mono text-emerald-400 tabular-nums">0 ₫</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Xem trước TM CÒN LẠI (O)</div>
+                <div id="previewConLai" class="text-base font-bold font-mono text-amber-400 tabular-nums">0 ₫</div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer">
+              Cập Nhật Số Liệu Ngày Vào Excel
+            </button>
+          </form>
+        </div>
+
+        <!-- CỘT PHẢI (7/12): BẢNG CHI TIẾT PHÍ PK & BẢNG TỔNG HỢP 31 NGÀY -->
+        <div class="xl:col-span-7 space-y-5">
+          
+          <!-- BẢNG 1: CHI TIẾT PHÍ PHÒNG KHÁM (DÒNG 61+) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">Chi Tiết Phí Phòng Khám (Dòng 61+)</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Sửa hoặc xóa khoản chi sẽ tự động trừ ngược / cập nhật lại bảng ngày phía trên</p>
+              </div>
+              <input type="text" id="searchExpenseInput" placeholder="Tìm nội dung chi..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44 sm:w-56" />
+            </div>
+            <div class="max-h-[260px] overflow-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3">Dòng</th>
+                    <th class="py-2.5 px-3">Ngày</th>
+                    <th class="py-2.5 px-3">Nội dung chi (Cột B)</th>
+                    <th class="py-2.5 px-3 text-right">Số tiền (Cột C)</th>
+                    <th class="py-2.5 px-3 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseDetailBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BẢNG 2: BẢNG TỔNG HỢP NGÀY (31 DÒNG: DÒNG 7 - DÒNG 37) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">Bảng Tổng Hợp Thu Chi Theo Ngày (Dòng 7–37)</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào một dòng ngày để nạp nhanh vào biểu mẫu bên trái</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="chkOnlyActiveDays" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Chỉ hiện ngày có phát sinh</span>
+              </label>
+            </div>
+            <div class="max-h-[380px] overflow-auto">
+              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3">Ngày</th>
+                    <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">TỔNG THU (C)</th>
+                    <th class="py-2.5 px-3 text-right">TM (D)</th>
+                    <th class="py-2.5 px-3 text-right">CK (E)</th>
+                    <th class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">TỔNG CHI (F)</th>
+                    <th class="py-2.5 px-3 text-right">CHI CK (M)</th>
+                    <th class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400">CÒN LẠI (O)</th>
+                  </tr>
+                </thead>
+                <tbody id="dailySummaryBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: SHEET "BS KHANH"                                              -->
+    <!-- ===================================================================== -->
+    <section id="viewBsKhanh" class="hidden space-y-5">
+      <!-- 4 THẺ KPI BS KHANH -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Tổng DV Khám (C36)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C5:C35)</span>
+          </div>
+          <div id="kpiBkDvKham" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
+          <div id="kpiBkSubXray" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">X-Quang (D36): 0 | Siêu âm (E36): 0</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Tổng Biên Lai (F36 &amp; B41)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">G + H</span>
+          </div>
+          <div id="kpiBkTongBienLai" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đồng bộ tự động với ô B41</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>BN Thanh Toán (G36+H36)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-500">TM + CK</span>
+          </div>
+          <div id="kpiBkBnThanhToan" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-purple-600 dark:text-purple-400">0 ₫</div>
+          <div id="kpiBkSubPay" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (G36): 0 | CK (H36): 0</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>Thực Nhận / Nộp TM (L36)</span>
+            <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">Thu TM - Chi TM</span>
+          </div>
+          <div id="kpiBkThucNhan" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
+          <div id="kpiBkSubChi" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi (I36+J36): 0 | Nộp TM (L36): 0</div>
+        </div>
+      </div>
+
+      <!-- BỐ CỤC 2 CỘT BS KHANH -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Form nhập BS KHANH (5/12) -->
+        <form id="formBsKhanh" class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-sm">Cập Nhật Doanh Thu Ngày — BS KHANH</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Dòng dữ liệu từ hàng 5 đến hàng 35</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Chọn Ngày (Dòng 5–35)</label>
+            <select id="bkDaySelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+
+          <!-- MỤC BỆNH NHÂN THANH TOÁN & CHI TẠI QUẦY -->
+          <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Bệnh Nhân Thanh Toán &amp; Chi Tại Quầy</div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Nộp TM = Thu TM - Chi TM
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán TM (Cột G)</label>
+                <input type="text" id="bkInPayTm" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán CK (Cột H)</label>
+                <input type="text" id="bkInPayCk" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 1 (Cột I)</label>
+                <input type="text" id="bkInChi1" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 2 (Cột J)</label>
+                <input type="text" id="bkInChi2" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+                  <span>Nộp TM (Cột L)</span>
+                  <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">= Thu TM - Chi TM</span>
+                </label>
+                <input type="text" id="bkInNopTm" readonly tabindex="-1" title="Tự động tính bằng công thức: Thu TM (G) - Chi TM (I + J)" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ghi chú (Cột N)</label>
+                <input type="text" id="bkInNote" placeholder="Ghi chú..." class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 grid grid-cols-2 gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">Tổng Biên Lai (F = G + H)</div>
+              <div id="bkPreviewBienLai" class="text-base font-bold font-mono text-blue-400 tabular-nums">0 ₫</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Nộp TM / Thực Nhận (L &amp; K)</div>
+              <div id="bkPreviewThucNhan" class="text-base font-bold font-mono text-amber-400 tabular-nums">0 ₫</div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer">
+            Lưu Dữ Liệu Ngày BS KHANH
+          </button>
+        </form>
+
+        <!-- Bảng 31 ngày BS KHANH (7/12) -->
+        <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">Bảng Doanh Thu Chi Tiết 31 Ngày — BS KHANH (Dòng 5–35)</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào từng ngày để chỉnh sửa nhanh • Nộp TM (L) = Thu TM (G) - Chi TM (I+J)</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" id="chkBkOnlyActive" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Chỉ hiện ngày có số liệu</span>
+            </label>
+          </div>
+          <div class="max-h-[600px] overflow-auto">
+            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+              <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-3">Ngày</th>
+                  <th class="py-2.5 px-3 text-right text-blue-600 dark:text-blue-400">Biên Lai (F)</th>
+                  <th class="py-2.5 px-3 text-right">Thu TM (G)</th>
+                  <th class="py-2.5 px-3 text-right">Thu CK (H)</th>
+                  <th class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">Chi TM (I+J)</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Nộp TM (L)</th>
+                  <th class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400">Thực Nhận (K)</th>
+                </tr>
+              </thead>
+              <tbody id="bsKhanhTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * HIM LAM CASHFLOW TERMINAL — XML EXCEL ENGINE
+     * Đọc, phân tích và vá trực tiếp XML bên trong tệp .xlsx để bảo toàn 100%
+     * định dạng, công thức bảng (Table2), biểu đồ và cập nhật chính xác giá trị
+     * cache <v> cùng fullCalcOnLoad="1".
+     * =========================================================================
+     */
+
+    const NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+    // Trạng thái toàn cục của ứng dụng
+    const state = {
+      fileHandle: null,       // FileSystemFileHandle (nếu mở bằng showOpenFilePicker)
+      fileName: "",           // Tên file gốc
+      zip: null,              // Đối tượng JSZip hiện tại
+      rawBuffer: null,        // ArrayBuffer gốc
+      undoStack: [],          // Ngăn xếp lưu snapshot XML để hoàn tác
+      isDirty: false,         // Cờ đánh dấu có thay đổi chưa lưu
+      activeSheet: "CHI PHI CHI TIẾT",
+
+      // Đường dẫn file XML bên trong .xlsx
+      paths: {
+        workbook: "xl/workbook.xml",
+        rels: "xl/_rels/workbook.xml.rels",
+        sharedStrings: "xl/sharedStrings.xml",
+        chiPhi: null,
+        bsKhanh: null,
+        tongKet: null,
+      },
+
+      // Dữ liệu DOM XML đã parse
+      docs: {
+        workbook: null,
+        sharedStrings: null,
+        chiPhi: null,
+        bsKhanh: null,
+        tongKet: null,
+      },
+
+      // Mảng chuỗi dùng chung (sharedStrings)
+      sharedStringsList: [],
+
+      // Mô hình dữ liệu đã trích xuất cho 2 sheet chính
+      chiPhiDays: [],     // Dòng 7 -> 37 (31 ngày)
+      chiPhiDetails: [],  // Dòng 61+ (Chi tiết phí phòng khám)
+      bsKhanhDays: [],    // Dòng 5 -> 35 (31 ngày)
+    };
+
+    // =========================================================================
+    // 1. TIỆN ÍCH ĐỊNH DẠNG SỐ, NGÀY THÁNG & UI
+    // =========================================================================
+
+    function formatVND(num) {
+      const val = Math.round(Number(num) || 0);
+      return val.toLocaleString("vi-VN") + " ₫";
+    }
+
+    function formatNumber(num) {
+      const val = Math.round(Number(num) || 0);
+      return val === 0 ? "0" : val.toLocaleString("vi-VN");
+    }
+
+    function parseMoney(str) {
+      if (typeof str === "number") return isNaN(str) ? 0 : str;
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d-]/g, "");
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    // Chuyển số serial Excel sang chuỗi dd/mm/yyyy
+    function excelSerialToDateStr(serial) {
+      if (!serial || isNaN(serial)) return "";
+      const utcDays = Math.floor(Number(serial) - 25569);
+      const utcValue = utcDays * 86400;
+      const dateInfo = new Date(utcValue * 1000);
+      if (isNaN(dateInfo.getTime())) return String(serial);
+      const d = String(dateInfo.getUTCDate()).padStart(2, "0");
+      const m = String(dateInfo.getUTCMonth() + 1).padStart(2, "0");
+      const y = dateInfo.getUTCFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    // Hiển thị thông báo nổi (Toast)
+    function showToast(title, message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        success: "border-emerald-500/40 bg-slate-900 text-emerald-300",
+        error: "border-rose-500/40 bg-slate-900 text-rose-300",
+        warning: "border-amber-500/40 bg-slate-900 text-amber-300",
+        info: "border-blue-500/40 bg-slate-900 text-blue-300",
+      };
+      const icons = {
+        success: "✓",
+        error: "✕",
+        warning: "⚠",
+        info: "ℹ",
+      };
+
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-xl backdrop-blur-md transition-all duration-300 flex items-start gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">${icons[type]}</div>
+        <div class="flex-1 text-xs">
+          <div class="font-bold text-white mb-0.5">${title}</div>
+          <div class="opacity-90 leading-relaxed">${message}</div>
+        </div>
+        <button class="text-slate-400 hover:text-white text-xs cursor-pointer" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 6500);
+    }
+
+    function setDirty(flag) {
+      state.isDirty = flag;
+      const badge = document.getElementById("dirtyBadge");
+      if (flag) {
+        badge.classList.remove("hidden");
+        badge.classList.add("inline-flex");
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("inline-flex");
+      }
+      document.getElementById("btnUndo").disabled = state.undoStack.length === 0;
+    }
+
+    // =========================================================================
+    // 2. CÁC HÀM THAO TÁC XML CẤP THẤP (PRESERVE STYLE, FORMULA, MERGED CELLS)
+    // =========================================================================
+
+    function colLetterToIndex(col) {
+      let sum = 0;
+      for (let i = 0; i < col.length; i++) {
+        sum *= 26;
+        sum += col.charCodeAt(i) - "A".charCodeAt(0) + 1;
+      }
+      return sum;
+    }
+
+    function parseCellRef(ref) {
+      const m = /^([A-Z]+)(\d+)$/.exec(ref);
+      if (!m) return { col: "", row: 0 };
+      return { col: m[1], row: parseInt(m[2], 10) };
+    }
+
+    // Lấy hoặc tạo mới phần tử <row r="rowNum"> trong <sheetData>
+    function getOrCreateRow(doc, rowNum) {
+      const sheetData = doc.getElementsByTagNameNS(NS_MAIN, "sheetData")[0];
+      const rows = sheetData.getElementsByTagNameNS(NS_MAIN, "row");
+      let insertBeforeNode = null;
+
+      for (let i = 0; i < rows.length; i++) {
+        const rAttr = parseInt(rows[i].getAttribute("r"), 10);
+        if (rAttr === rowNum) return rows[i];
+        if (rAttr > rowNum && !insertBeforeNode) {
+          insertBeforeNode = rows[i];
+        }
+      }
+
+      const newRow = doc.createElementNS(NS_MAIN, "row");
+      newRow.setAttribute("r", String(rowNum));
+      if (insertBeforeNode) {
+        sheetData.insertBefore(newRow, insertBeforeNode);
+      } else {
+        sheetData.appendChild(newRow);
+      }
+      return newRow;
+    }
+
+    // Lấy hoặc tạo mới ô <c r="A1"> bên trong hàng, giữ nguyên vị trí theo thứ tự cột
+    function getOrCreateCell(doc, rowNum, colLetter, templateStyle = null) {
+      const rowEl = getOrCreateRow(doc, rowNum);
+      const ref = `${colLetter}${rowNum}`;
+      const targetColIdx = colLetterToIndex(colLetter);
+      const cells = rowEl.getElementsByTagNameNS(NS_MAIN, "c");
+      let insertBeforeNode = null;
+
+      for (let i = 0; i < cells.length; i++) {
+        const cRef = cells[i].getAttribute("r");
+        if (cRef === ref) return cells[i];
+        const cIdx = colLetterToIndex(parseCellRef(cRef).col);
+        if (cIdx > targetColIdx && !insertBeforeNode) {
+          insertBeforeNode = cells[i];
+        }
+      }
+
+      const newCell = doc.createElementNS(NS_MAIN, "c");
+      newCell.setAttribute("r", ref);
+      if (templateStyle) {
+        newCell.setAttribute("s", templateStyle);
+      }
+      if (insertBeforeNode) {
+        rowEl.insertBefore(newCell, insertBeforeNode);
+      } else {
+        rowEl.appendChild(newCell);
+      }
+      return newCell;
+    }
+
+    // Đọc giá trị của 1 ô (hỗ trợ cả số, công thức cache <v>, sharedString, inlineStr)
+    function readCell(doc, ref) {
+      if (!doc) return { value: 0, text: "", hasFormula: false, formula: "", rawType: "" };
+      const { row } = parseCellRef(ref);
+      const sheetData = doc.getElementsByTagNameNS(NS_MAIN, "sheetData")[0];
+      const rows = sheetData.getElementsByTagNameNS(NS_MAIN, "row");
+      let rowEl = null;
+      for (let i = 0; i < rows.length; i++) {
+        if (parseInt(rows[i].getAttribute("r"), 10) === row) {
+          rowEl = rows[i];
+          break;
+        }
+      }
+      if (!rowEl) return { value: 0, text: "", hasFormula: false, formula: "", rawType: "" };
+
+      const cells = rowEl.getElementsByTagNameNS(NS_MAIN, "c");
+      let cellEl = null;
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i].getAttribute("r") === ref) {
+          cellEl = cells[i];
+          break;
+        }
+      }
+      if (!cellEl) return { value: 0, text: "", hasFormula: false, formula: "", rawType: "" };
+
+      const t = cellEl.getAttribute("t") || "";
+      const fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+      const vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      const isNode = cellEl.getElementsByTagNameNS(NS_MAIN, "is")[0];
+
+      const hasFormula = Boolean(fNode);
+      const formula = fNode ? (fNode.textContent || "") : "";
+      const rawV = vNode ? (vNode.textContent || "") : "";
+
+      if (t === "s") {
+        const idx = parseInt(rawV, 10);
+        const str = state.sharedStringsList[idx] ?? "";
+        return { value: 0, text: str, hasFormula, formula, rawType: t };
+      }
+      if (t === "inlineStr" && isNode) {
+        const tNodes = isNode.getElementsByTagNameNS(NS_MAIN, "t");
+        let str = "";
+        for (let i = 0; i < tNodes.length; i++) str += tNodes[i].textContent || "";
+        return { value: 0, text: str, hasFormula, formula, rawType: t };
+      }
+      if (t === "str") {
+        return { value: 0, text: rawV, hasFormula, formula, rawType: t };
+      }
+
+      const numVal = parseFloat(rawV);
+      return {
+        value: isNaN(numVal) ? 0 : numVal,
+        text: rawV,
+        hasFormula,
+        formula,
+        rawType: t,
+      };
+    }
+
+    /**
+     * Ghi số vào ô thông thường (không phải công thức):
+     * - Bảo toàn thuộc tính style s="..."
+     * - Xóa t="s" hoặc t="str" nếu ô trước đó chứa chuỗi
+     * - Nếu value === 0 và emptyIfZero === true thì xóa thẻ <v> cho sạch giống Excel
+     */
+    function writeNumericCell(doc, ref, value, emptyIfZero = false, templateStyle = null) {
+      const { col, row } = parseCellRef(ref);
+      const cellEl = getOrCreateCell(doc, row, col, templateStyle);
+      const fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+
+      // Nếu ô này đang chứa công thức <f>, chuyển sang cập nhật cache <v> của công thức
+      if (fNode) {
+        updateFormulaCache(doc, ref, value);
+        return;
+      }
+
+      // Xóa thuộc tính kiểu chuỗi nếu có
+      if (cellEl.hasAttribute("t")) {
+        cellEl.removeAttribute("t");
+      }
+      // Xóa thẻ <is> nếu có
+      const isNode = cellEl.getElementsByTagNameNS(NS_MAIN, "is")[0];
+      if (isNode) cellEl.removeChild(isNode);
+
+      let vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      const num = Number(value) || 0;
+
+      if (emptyIfZero && num === 0) {
+        if (vNode) cellEl.removeChild(vNode);
+        return;
+      }
+
+      if (!vNode) {
+        vNode = doc.createElementNS(NS_MAIN, "v");
+        cellEl.appendChild(vNode);
+      }
+      vNode.textContent = String(num);
+    }
+
+    /**
+     * Ghi công thức Excel <f> kèm giá trị cache <v> vào ô
+     */
+    function writeFormulaCell(doc, ref, formulaStr, cachedValue, templateStyle = null) {
+      if (!doc) return;
+      const { col, row } = parseCellRef(ref);
+      const cellEl = getOrCreateCell(doc, row, col, templateStyle);
+
+      const curT = cellEl.getAttribute("t");
+      if (curT && curT !== "n") {
+        cellEl.removeAttribute("t");
+      }
+      const isNode = cellEl.getElementsByTagNameNS(NS_MAIN, "is")[0];
+      if (isNode) cellEl.removeChild(isNode);
+
+      let fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+      if (!fNode) {
+        fNode = doc.createElementNS(NS_MAIN, "f");
+        const vExisting = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+        if (vExisting) {
+          cellEl.insertBefore(fNode, vExisting);
+        } else {
+          cellEl.appendChild(fNode);
+        }
+      }
+      fNode.textContent = formulaStr;
+
+      let vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      if (!vNode) {
+        vNode = doc.createElementNS(NS_MAIN, "v");
+        cellEl.appendChild(vNode);
+      }
+      vNode.textContent = String(Number(cachedValue) || 0);
+    }
+
+    /**
+     * Cập nhật giá trị cache <v> bên trong ô công thức (ví dụ C7:C36, C38, F7:F37...)
+     * mà VẪN GIỮ NGUYÊN 100% thẻ <f>...</f> và định dạng s="..."!
+     */
+    function updateFormulaCache(doc, ref, cachedValue) {
+      if (!doc) return;
+      const { col, row } = parseCellRef(ref);
+      const cellEl = getOrCreateCell(doc, row, col);
+      const fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+
+      if (!fNode) {
+        // Nếu ô không có <f> (ví dụ ô C37 trong sheet CHI PHI CHI TIẾT), ghi như ô số bình thường
+        writeNumericCell(doc, ref, cachedValue, false);
+        return;
+      }
+
+      // Xóa t="e" (lỗi) hoặc t="str" nếu có để Excel nhận diện kết quả số
+      const curT = cellEl.getAttribute("t");
+      if (curT && curT !== "n") {
+        cellEl.removeAttribute("t");
+      }
+
+      let vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      if (!vNode) {
+        vNode = doc.createElementNS(NS_MAIN, "v");
+        cellEl.appendChild(vNode);
+      }
+      vNode.textContent = String(Number(cachedValue) || 0);
+    }
+
+    // Ghi chuỗi vào sharedStrings.xml và gán vào ô
+    function writeStringCell(doc, ref, text, templateStyle = null) {
+      const { col, row } = parseCellRef(ref);
+      const cellEl = getOrCreateCell(doc, row, col, templateStyle);
+
+      // Xóa thẻ <f> và <is> nếu có
+      const fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+      if (fNode) cellEl.removeChild(fNode);
+      const isNode = cellEl.getElementsByTagNameNS(NS_MAIN, "is")[0];
+      if (isNode) cellEl.removeChild(isNode);
+
+      const cleanText = String(text ?? "");
+      if (cleanText === "") {
+        if (cellEl.hasAttribute("t")) cellEl.removeAttribute("t");
+        const vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+        if (vNode) cellEl.removeChild(vNode);
+        return;
+      }
+
+      // Tìm hoặc thêm vào sharedStringsList
+      let idx = state.sharedStringsList.indexOf(cleanText);
+      if (idx === -1) {
+        idx = state.sharedStringsList.length;
+        state.sharedStringsList.push(cleanText);
+        appendSharedStringXML(cleanText);
+      }
+
+      cellEl.setAttribute("t", "s");
+      let vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      if (!vNode) {
+        vNode = doc.createElementNS(NS_MAIN, "v");
+        cellEl.appendChild(vNode);
+      }
+      vNode.textContent = String(idx);
+    }
+
+    function appendSharedStringXML(str) {
+      const ssDoc = state.docs.sharedStrings;
+      if (!ssDoc) return;
+      const sst = ssDoc.getElementsByTagNameNS(NS_MAIN, "sst")[0];
+      const si = ssDoc.createElementNS(NS_MAIN, "si");
+      const t = ssDoc.createElementNS(NS_MAIN, "t");
+      if (/^\s|\s$/.test(str)) {
+        t.setAttribute("xml:space", "preserve");
+      }
+      t.textContent = str;
+      si.appendChild(t);
+      sst.appendChild(si);
+
+      // Cập nhật count và uniqueCount
+      sst.setAttribute("uniqueCount", String(state.sharedStringsList.length));
+      const oldCount = parseInt(sst.getAttribute("count") || "0", 10);
+      sst.setAttribute("count", String(oldCount + 1));
+    }
+
+    // Xóa trắng nội dung 1 ô nhưng giữ nguyên style
+    function clearCellContent(doc, ref) {
+      const { col, row } = parseCellRef(ref);
+      const cellEl = getOrCreateCell(doc, row, col);
+      if (cellEl.hasAttribute("t")) cellEl.removeAttribute("t");
+      const fNode = cellEl.getElementsByTagNameNS(NS_MAIN, "f")[0];
+      if (fNode) cellEl.removeChild(fNode);
+      const vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
+      if (vNode) cellEl.removeChild(vNode);
+      const isNode = cellEl.getElementsByTagNameNS(NS_MAIN, "is")[0];
+      if (isNode) cellEl.removeChild(isNode);
+    }
+
+    // Lấy style s="..." từ một ô mẫu
+    function getCellStyle(doc, ref) {
+      const { row } = parseCellRef(ref);
+      const sheetData = doc.getElementsByTagNameNS(NS_MAIN, "sheetData")[0];
+      const rows = sheetData.getElementsByTagNameNS(NS_MAIN, "row");
+      for (let i = 0; i < rows.length; i++) {
+        if (parseInt(rows[i].getAttribute("r"), 10) === row) {
+          const cells = rows[i].getElementsByTagNameNS(NS_MAIN, "c");
+          for (let j = 0; j < cells.length; j++) {
+            if (cells[j].getAttribute("r") === ref) {
+              return cells[j].getAttribute("s");
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. ĐỌC VÀ PHÂN TÍCH FILE .XLSX BẰNG JSZIP
+    // =========================================================================
+
+    async function loadWorkbookFromBuffer(buffer, fileName, fileHandle = null) {
+      try {
+        const zip = await JSZip.loadAsync(buffer);
+        const parser = new DOMParser();
+
+        const wbXmlStr = await zip.file("xl/workbook.xml")?.async("string");
+        const relsXmlStr = await zip.file("xl/_rels/workbook.xml.rels")?.async("string");
+        if (!wbXmlStr || !relsXmlStr) {
+          throw new Error("Tệp không hợp lệ: Thiếu workbook.xml hoặc relationships.");
+        }
+
+        const wbDoc = parser.parseFromString(wbXmlStr, "application/xml");
+        const relsDoc = parser.parseFromString(relsXmlStr, "application/xml");
+
+        // Map rId -> Target path
+        const relMap = {};
+        const relNodes = relsDoc.getElementsByTagName("Relationship");
+        for (let i = 0; i < relNodes.length; i++) {
+          const id = relNodes[i].getAttribute("Id");
+          let target = relNodes[i].getAttribute("Target") || "";
+          if (target.startsWith("/")) target = target.slice(1);
+          if (!target.startsWith("xl/")) target = "xl/" + target;
+          relMap[id] = target;
+        }
+
+        // Tìm đường dẫn các sheet: CHI PHI CHI TIẾT, BS KHANH, TỔNG KẾT
+        let pathChiPhi = null;
+        let pathBsKhanh = null;
+        let pathTongKet = null;
+        const foundNames = [];
+
+        const sheetNodes = wbDoc.getElementsByTagNameNS(NS_MAIN, "sheet");
+        for (let i = 0; i < sheetNodes.length; i++) {
+          const name = (sheetNodes[i].getAttribute("name") || "").trim();
+          const rId = sheetNodes[i].getAttributeNS(NS_REL, "id") || sheetNodes[i].getAttribute("r:id");
+          const targetPath = relMap[rId];
+          foundNames.push(name);
+
+          const upper = name.toUpperCase();
+          if (upper.includes("CHI PHI")) pathChiPhi = targetPath;
+          if (upper.includes("BS KHANH")) pathBsKhanh = targetPath;
+          if (upper.includes("TỔNG KẾT") || upper.includes("TONG KET") || upper.includes("TỔNG THU")) {
+            pathTongKet = targetPath;
+          }
+        }
+
+        if (!pathChiPhi && !pathBsKhanh) {
+          throw new Error("Không tìm thấy sheet 'CHI PHI CHI TIẾT' hoặc 'BS KHANH' trong file Excel này.");
+        }
+
+        // Đọc sharedStrings.xml
+        const ssFile = zip.file("xl/sharedStrings.xml");
+        let ssDoc = null;
+        const ssList = [];
+        if (ssFile) {
+          const ssStr = await ssFile.async("string");
+          ssDoc = parser.parseFromString(ssStr, "application/xml");
+          const siNodes = ssDoc.getElementsByTagNameNS(NS_MAIN, "si");
+          for (let i = 0; i < siNodes.length; i++) {
+            const tNodes = siNodes[i].getElementsByTagNameNS(NS_MAIN, "t");
+            let fullText = "";
+            for (let j = 0; j < tNodes.length; j++) {
+              fullText += tNodes[j].textContent || "";
+            }
+            ssList.push(fullText);
+          }
+        }
+
+        // Parse DOM các sheet tìm thấy
+        const docChiPhi = pathChiPhi ? parser.parseFromString(await zip.file(pathChiPhi).async("string"), "application/xml") : null;
+        const docBsKhanh = pathBsKhanh ? parser.parseFromString(await zip.file(pathBsKhanh).async("string"), "application/xml") : null;
+        const docTongKet = pathTongKet ? parser.parseFromString(await zip.file(pathTongKet).async("string"), "application/xml") : null;
+
+        // Lưu vào state
+        state.fileHandle = fileHandle;
+        state.fileName = fileName;
+        state.zip = zip;
+        state.rawBuffer = buffer;
+        state.undoStack = [];
+        state.paths.chiPhi = pathChiPhi;
+        state.paths.bsKhanh = pathBsKhanh;
+        state.paths.tongKet = pathTongKet;
+        state.docs.workbook = wbDoc;
+        state.docs.sharedStrings = ssDoc;
+        state.docs.chiPhi = docChiPhi;
+        state.docs.bsKhanh = docBsKhanh;
+        state.docs.tongKet = docTongKet;
+        state.sharedStringsList = ssList;
+
+        // Trích xuất dữ liệu & chạy đồng bộ công thức lần đầu
+        extractAllData();
+        recalculateAllFormulas();
+
+        // Cập nhật giao diện
+        document.getElementById("emptyState").classList.add("hidden");
+        document.getElementById("workspace").classList.remove("hidden");
+        document.getElementById("fileStatusText").textContent = `Đang mở: ${fileName} ${fileHandle ? "(Có quyền ghi trực tiếp)" : "(Chế độ tải bản sao)"}`;
+        document.getElementById("detectedSheetsBadge").textContent = `Sheets: ${foundNames.join(" • ")}`;
+
+        document.getElementById("btnSaveDirect").disabled = false;
+        document.getElementById("btnDownloadUpdated").disabled = false;
+        setDirty(false);
+
+        populateDayDropdowns();
+        renderAllUI();
+
+        showToast("Đã nạp tệp thành công", `Đã đọc "${fileName}" và chuẩn hóa bộ nhớ đệm công thức TỔNG THU.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Lỗi đọc file Excel", err.message, "error");
+      }
+    }
+
+    // Lưu snapshot XML trước khi chỉnh sửa để hỗ trợ Hoàn tác (Undo)
+    function pushUndoSnapshot() {
+      const serializer = new XMLSerializer();
+      state.undoStack.push({
+        chiPhi: state.docs.chiPhi ? serializer.serializeToString(state.docs.chiPhi) : null,
+        bsKhanh: state.docs.bsKhanh ? serializer.serializeToString(state.docs.bsKhanh) : null,
+        tongKet: state.docs.tongKet ? serializer.serializeToString(state.docs.tongKet) : null,
+        sharedStrings: state.docs.sharedStrings ? serializer.serializeToString(state.docs.sharedStrings) : null,
+        sharedStringsList: [...state.sharedStringsList],
+      });
+      if (state.undoStack.length > 25) state.undoStack.shift();
+      setDirty(true);
+    }
+
+    function undoLastAction() {
+      if (state.undoStack.length === 0) return;
+      const snap = state.undoStack.pop();
+      const parser = new DOMParser();
+
+      if (snap.chiPhi) state.docs.chiPhi = parser.parseFromString(snap.chiPhi, "application/xml");
+      if (snap.bsKhanh) state.docs.bsKhanh = parser.parseFromString(snap.bsKhanh, "application/xml");
+      if (snap.tongKet) state.docs.tongKet = parser.parseFromString(snap.tongKet, "application/xml");
+      if (snap.sharedStrings) state.docs.sharedStrings = parser.parseFromString(snap.sharedStrings, "application/xml");
+      state.sharedStringsList = snap.sharedStringsList;
+
+      extractAllData();
+      recalculateAllFormulas();
+      renderAllUI();
+      setDirty(state.undoStack.length > 0);
+      showToast("Đã hoàn tác", "Khôi phục dữ liệu về bước ngay trước đó.", "info");
+    }
+
+    // =========================================================================
+    // 4. TRÍCH XUẤT & ĐỒNG BỘ CÔNG THỨC TOÀN BỘ WORKBOOK (FIX LỖI TỔNG THU)
+    // =========================================================================
+
+    function extractAllData() {
+      // 1. Trích xuất sheet CHI PHI CHI TIẾT
+      state.chiPhiDays = [];
+      state.chiPhiDetails = [];
+      const docCp = state.docs.chiPhi;
+
+      if (docCp) {
+        // Dòng 7 -> 37 (31 ngày)
+        for (let r = 7; r <= 37; r++) {
+          const bCell = readCell(docCp, `B${r}`);
+          const dateLabel = bCell.value ? excelSerialToDateStr(bCell.value) : (bCell.text || `Ngày ${r - 6}`);
+          const d = readCell(docCp, `D${r}`).value; // TM
+          const e = readCell(docCp, `E${r}`).value; // CK
+          const g = readCell(docCp, `G${r}`).value; // TIỀN CƠM
+          const h = readCell(docCp, `H${r}`).value; // CHI KHÁC
+          const i = readCell(docCp, `I${r}`).value; // CHI DƯỢC
+          const j = readCell(docCp, `J${r}`).value; // NỢ GÓI
+          const k = readCell(docCp, `K${r}`).value; // NỘP NH
+          const l = readCell(docCp, `L${r}`).value; // CHI SẾP
+          const m = readCell(docCp, `M${r}`).value; // CHI CK
+          const n = readCell(docCp, `N${r}`).value; // TIỀN THUỐC
+          const p = readCell(docCp, `P${r}`).value; // THU THÊM
+
+          const c = d + e; // TỔNG THU = TM + CK
+          const f = g + h; // TỔNG CHI TM = TIỀN CƠM + CHI KHÁC
+          const o = d - f - i - j - k - l; // TM CÒN LẠI
+
+          state.chiPhiDays.push({
+            row: r,
+            dateSerial: bCell.value,
+            dateLabel,
+            D: d, E: e, C: c,
+            G: g, H: h, F: f,
+            I: i, J: j, K: k, L: l, M: m, N: n, O: o, P: p
+          });
+        }
+
+        // Dòng 61 -> max row (Chi tiết phí phòng khám)
+        const sheetData = docCp.getElementsByTagNameNS(NS_MAIN, "sheetData")[0];
+        const rows = sheetData.getElementsByTagNameNS(NS_MAIN, "row");
+        let maxR = 65;
+        for (let idx = 0; idx < rows.length; idx++) {
+          const rNum = parseInt(rows[idx].getAttribute("r"), 10);
+          if (rNum > maxR) maxR = rNum;
+        }
+
+        let currentDateSerial = null;
+        let currentDateStr = "";
+        for (let r = 61; r <= maxR; r++) {
+          const descCell = readCell(docCp, `B${r}`);
+          const amtCell = readCell(docCp, `C${r}`);
+          const dCell = readCell(docCp, `D${r}`);
+
+          if (dCell.value && dCell.value > 30000) {
+            currentDateSerial = dCell.value;
+            currentDateStr = excelSerialToDateStr(dCell.value);
+          } else if (dCell.text && dCell.text.trim() !== "" && dCell.text.toUpperCase() !== "NGÀY") {
+            currentDateStr = dCell.text.trim();
+          }
+
+          const desc = (descCell.text || "").trim();
+          const amount = amtCell.value || 0;
+
+          if (desc !== "" || amount !== 0) {
+            // Bỏ qua nếu là dòng tiêu đề phụ
+            if (desc.toUpperCase().includes("CHI TIẾT PHÍ")) continue;
+            state.chiPhiDetails.push({
+              row: r,
+              desc,
+              amount,
+              dateSerial: currentDateSerial,
+              dateLabel: currentDateStr || "Chưa rõ ngày",
+              rawDateInCell: dCell.value || dCell.text || ""
+            });
+          }
+        }
+      }
+
+      // 2. Trích xuất sheet BS KHANH (Dòng 5 -> 35)
+      state.bsKhanhDays = [];
+      const docBk = state.docs.bsKhanh;
+      if (docBk) {
+        for (let r = 5; r <= 35; r++) {
+          const bCell = readCell(docBk, `B${r}`);
+          const dateLabel = bCell.value ? excelSerialToDateStr(bCell.value) : (bCell.text || `Ngày ${r - 4}`);
+          const cCell = readCell(docBk, `C${r}`);
+          const d = readCell(docBk, `D${r}`).value;
+          const e = readCell(docBk, `E${r}`).value;
+          const g = readCell(docBk, `G${r}`).value;
+          const h = readCell(docBk, `H${r}`).value;
+          const i = readCell(docBk, `I${r}`).value;
+          const j = readCell(docBk, `J${r}`).value;
+          const nNote = readCell(docBk, `N${r}`).text || "";
+
+          // Kiểm tra xem cột C có dùng công thức =F (như dòng 17-35) hay không
+          const cIsFormula = cCell.hasFormula && cCell.formula.toUpperCase().includes("F");
+          const f = g + h; // Tổng biên lai
+          const c = cIsFormula ? f : cCell.value;
+          const realF = cIsFormula ? f : (c + d + e > 0 ? c + d + e : f);
+          const k = g - i - j; // Thực nhận TM
+          const l = g - (i + j); // Nộp TM = Thu TM - Chi TM
+
+          state.bsKhanhDays.push({
+            row: r,
+            dateSerial: bCell.value,
+            dateLabel,
+            cIsFormula,
+            C: c,
+            D: d,
+            E: e,
+            F: realF,
+            G: g,
+            H: h,
+            I: i,
+            J: j,
+            K: k,
+            L: l,
+            N: nNote
+          });
+        }
+      }
+    }
+
+    /**
+     * Tính toán lại toàn bộ công thức và ghi đè cache <v> vào tất cả ô phụ thuộc
+     * Khắc phục triệt để lỗi cột TỔNG THU (C7:C37, C38) không cập nhật trong Excel!
+     */
+    function recalculateAllFormulas() {
+      const docCp = state.docs.chiPhi;
+      let cpTotals = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: 0, N: 0, O: 0, P: 0 };
+
+      if (docCp) {
+        // 1. Cập nhật từng dòng 7 -> 37
+        state.chiPhiDays.forEach((day) => {
+          day.C = day.D + day.E;
+          day.F = day.G + day.H;
+          day.O = day.D - day.F - day.I - day.J - day.K - day.L;
+
+          // C7:C36 có <f>SUM(Table2[[#This Row],[Column4]:[Column5]])</f>, C37 không có <f>
+          updateFormulaCache(docCp, `C${day.row}`, day.C);
+          updateFormulaCache(docCp, `F${day.row}`, day.F);
+          updateFormulaCache(docCp, `O${day.row}`, day.O);
+
+          cpTotals.C += day.C;
+          cpTotals.D += day.D;
+          cpTotals.E += day.E;
+          cpTotals.F += day.F;
+          cpTotals.G += day.G;
+          cpTotals.H += day.H;
+          cpTotals.I += day.I;
+          cpTotals.J += day.J;
+          cpTotals.K += day.K;
+          cpTotals.L += day.L;
+          cpTotals.M += day.M;
+          cpTotals.N += day.N;
+          cpTotals.O += day.O;
+          cpTotals.P += day.P;
+        });
+
+        // 2. Cập nhật hàng tổng cộng C38:P38
+        const colsToSum = ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
+        colsToSum.forEach((col) => {
+          updateFormulaCache(docCp, `${col}38`, cpTotals[col]);
+        });
+
+        // 3. Các ô tổng hợp & đối soát dưới bảng
+        const tongChiNgay = cpTotals.F + cpTotals.M; // C39 = F38 + M38
+        const tongChiTietPk = state.chiPhiDetails.reduce((acc, item) => acc + (Number(item.amount) || 0), 0); // C60
+        const lechDoiSoat = cpTotals.F - tongChiTietPk; // E59 = F38 - C60
+        const laiThang = cpTotals.C - tongChiNgay; // C58
+
+        updateFormulaCache(docCp, "C39", tongChiNgay);
+        updateFormulaCache(docCp, "C41", cpTotals.C);
+        updateFormulaCache(docCp, "C58", laiThang);
+        updateFormulaCache(docCp, "E59", lechDoiSoat);
+        updateFormulaCache(docCp, "C60", tongChiTietPk);
+      }
+
+      // 4. Cập nhật sheet BS KHANH
+      const docBk = state.docs.bsKhanh;
+      let bkTotals = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0 };
+
+      if (docBk) {
+        state.bsKhanhDays.forEach((day) => {
+          const sumPay = day.G + day.H;
+          if (day.cIsFormula) {
+            day.C = sumPay;
+            day.F = sumPay;
+            updateFormulaCache(docBk, `C${day.row}`, day.C);
+          } else {
+            const sumService = day.C + day.D + day.E;
+            day.F = sumPay > 0 ? sumPay : sumService;
+          }
+          day.K = day.G - day.I - day.J;
+          // Nộp TM (L) = Thu TM (G) - Chi TM (I + J)
+          day.L = day.G - (day.I + day.J);
+
+          updateFormulaCache(docBk, `F${day.row}`, day.F);
+          updateFormulaCache(docBk, `K${day.row}`, day.K);
+
+          const lCellInfo = readCell(docBk, `L${day.row}`);
+          if (lCellInfo.hasFormula || day.G !== 0 || day.I !== 0 || day.J !== 0) {
+            writeFormulaCell(docBk, `L${day.row}`, `G${day.row}-I${day.row}-J${day.row}`, day.L);
+          }
+
+          bkTotals.C += day.C;
+          bkTotals.D += day.D;
+          bkTotals.E += day.E;
+          bkTotals.F += day.F;
+          bkTotals.G += day.G;
+          bkTotals.H += day.H;
+          bkTotals.I += day.I;
+          bkTotals.J += day.J;
+          bkTotals.K += day.K;
+          bkTotals.L += day.L;
+        });
+
+        ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L"].forEach((col) => {
+          updateFormulaCache(docBk, `${col}36`, bkTotals[col]);
+        });
+        updateFormulaCache(docBk, "B41", bkTotals.F);
+      }
+
+      // 5. Cập nhật sheet TỔNG KẾT (nếu có)
+      const docTk = state.docs.tongKet;
+      if (docTk) {
+        updateFormulaCache(docTk, "C6", cpTotals.C);
+        updateFormulaCache(docTk, "C7", cpTotals.F + cpTotals.M);
+      }
+    }
+
+    // =========================================================================
+    // 5. XUẤT FILE .XLSX (ĐÓNG GÓI LẠI ZIP VỚI FULLCALCONLOAD="1")
+    // =========================================================================
+
+    async function buildUpdatedXlsxBlob() {
+      const serializer = new XMLSerializer();
+
+      // Đảm bảo Excel luôn tự tính toán lại khi mở file: fullCalcOnLoad="1"
+      const wbDoc = state.docs.workbook;
+      if (wbDoc) {
+        let calcPr = wbDoc.getElementsByTagNameNS(NS_MAIN, "calcPr")[0];
+        if (!calcPr) {
+          calcPr = wbDoc.createElementNS(NS_MAIN, "calcPr");
+          wbDoc.documentElement.appendChild(calcPr);
+        }
+        calcPr.setAttribute("fullCalcOnLoad", "1");
+        state.zip.file(state.paths.workbook, serializer.serializeToString(wbDoc));
+      }
+
+      if (state.docs.sharedStrings && state.zip.file(state.paths.sharedStrings)) {
+        state.zip.file(state.paths.sharedStrings, serializer.serializeToString(state.docs.sharedStrings));
+      }
+      if (state.docs.chiPhi && state.paths.chiPhi) {
+        state.zip.file(state.paths.chiPhi, serializer.serializeToString(state.docs.chiPhi));
+      }
+      if (state.docs.bsKhanh && state.paths.bsKhanh) {
+        state.zip.file(state.paths.bsKhanh, serializer.serializeToString(state.docs.bsKhanh));
+      }
+      if (state.docs.tongKet && state.paths.tongKet) {
+        state.zip.file(state.paths.tongKet, serializer.serializeToString(state.docs.tongKet));
+      }
+
+      return await state.zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      });
+    }
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function handleSaveDirectToFile() {
+      if (!state.zip) return;
+      try {
+        const blob = await buildUpdatedXlsxBlob();
+
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          const writable = await state.fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          setDirty(false);
+          showToast(
+            "Đã ghi đè trực tiếp lên file gốc!",
+            `File "${state.fileName}" đã được cập nhật toàn bộ dữ liệu và cache TỔNG THU.`,
+            "success"
+          );
+        } else {
+          // Trường hợp mở bằng <input type="file"> (trình duyệt không cấp FileHandle)
+          const outName = state.fileName.replace(/\.xlsx$/i, "_DA_CAP_NHAT.xlsx");
+          triggerDownloadBlob(blob, outName);
+          setDirty(false);
+          showToast(
+            "Trình duyệt không hỗ trợ ghi đè từ kéo thả",
+            `Hệ thống đã tự động tải về bản cập nhật "${outName}". Để ghi đè trực tiếp lần sau, hãy dùng nút "Mở File Excel".`,
+            "warning"
+          );
+        }
+      } catch (err) {
+        console.error("Lỗi ghi trực tiếp:", err);
+        const blob = await buildUpdatedXlsxBlob();
+        const outName = state.fileName.replace(/\.xlsx$/i, "_DA_CAP_NHAT.xlsx");
+        triggerDownloadBlob(blob, outName);
+        showToast(
+          "File gốc đang bị khóa bởi Excel hoặc OneDrive!",
+          `Không thể ghi đè trực tiếp do file đang mở ở cửa sổ khác hoặc đang đồng bộ đám mây. Hệ thống đã tự động tải về "${outName}" để không mất dữ liệu.`,
+          "warning"
+        );
+      }
+    }
+
+    async function handleDownloadUpdatedFile() {
+      if (!state.zip) return;
+      try {
+        const blob = await buildUpdatedXlsxBlob();
+        const outName = state.fileName.replace(/\.xlsx$/i, "_UPDATED.xlsx");
+        triggerDownloadBlob(blob, outName);
+        showToast("Đã xuất file Excel mới", `Tải xuống "${outName}" thành công với đầy đủ định dạng và công thức gốc.`, "success");
+      } catch (err) {
+        showToast("Lỗi xuất file", err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // 6. XỬ LÝ NGHIỆP VỤ: CHI PHI CHI TIẾT & BS KHANH
+    // =========================================================================
+
+    function populateDayDropdowns() {
+      // Dropdown cho CHI PHI CHI TIẾT
+      const expDaySel = document.getElementById("expDaySelect");
+      const dailyDaySel = document.getElementById("dailyDaySelect");
+      expDaySel.innerHTML = "";
+      dailyDaySel.innerHTML = "";
+
+      state.chiPhiDays.forEach((d) => {
+        const opt1 = new Option(`${d.dateLabel} (Dòng ${d.row})`, d.row);
+        const opt2 = new Option(`${d.dateLabel} (Dòng ${d.row})`, d.row);
+        expDaySel.add(opt1);
+        dailyDaySel.add(opt2);
+      });
+
+      if (state.chiPhiDays.length > 0) {
+        loadDayIntoDailyForm(state.chiPhiDays[0].row);
+      }
+
+      // Dropdown cho BS KHANH
+      const bkDaySel = document.getElementById("bkDaySelect");
+      bkDaySel.innerHTML = "";
+      state.bsKhanhDays.forEach((d) => {
+        const opt = new Option(`${d.dateLabel} (Dòng ${d.row})`, d.row);
+        bkDaySel.add(opt);
+      });
+
+      if (state.bsKhanhDays.length > 0) {
+        loadDayIntoBkForm(state.bsKhanhDays[0].row);
+      }
+    }
+
+    // Nạp dữ liệu 1 ngày vào form "Chốt Thu & Quỹ Ngày"
+    function loadDayIntoDailyForm(rowNum) {
+      const day = state.chiPhiDays.find((d) => d.row === Number(rowNum));
+      if (!day) return;
+
+      document.getElementById("dailyDaySelect").value = day.row;
+      document.getElementById("inTm").value = formatNumber(day.D);
+      document.getElementById("inCk").value = formatNumber(day.E);
+      document.getElementById("inThuThem").value = formatNumber(day.P);
+      document.getElementById("inChiDuoc").value = formatNumber(day.I);
+      document.getElementById("inNoGoi").value = formatNumber(day.J);
+      document.getElementById("inNopNh").value = formatNumber(day.K);
+      document.getElementById("inChiSep").value = formatNumber(day.L);
+      document.getElementById("inChiCk").value = formatNumber(day.M);
+      document.getElementById("inTienThuoc").value = formatNumber(day.N);
+      document.getElementById("inTienCom").value = formatNumber(day.G);
+      document.getElementById("inChiKhac").value = formatNumber(day.H);
+
+      updateDailyPreview();
+    }
+
+    function updateDailyPreview() {
+      const tm = parseMoney(document.getElementById("inTm").value);
+      const ck = parseMoney(document.getElementById("inCk").value);
+      const g = parseMoney(document.getElementById("inTienCom").value);
+      const h = parseMoney(document.getElementById("inChiKhac").value);
+      const i = parseMoney(document.getElementById("inChiDuoc").value);
+      const j = parseMoney(document.getElementById("inNoGoi").value);
+      const k = parseMoney(document.getElementById("inNopNh").value);
+      const l = parseMoney(document.getElementById("inChiSep").value);
+
+      const tongThu = tm + ck;
+      const tongChiTm = g + h;
+      const conLai = tm - tongChiTm - i - j - k - l;
+
+      document.getElementById("previewTongThu").textContent = formatVND(tongThu);
+      const conLaiEl = document.getElementById("previewConLai");
+      conLaiEl.textContent = formatVND(conLai);
+      conLaiEl.className = `text-base font-bold font-mono tabular-nums ${conLai < 0 ? "text-rose-400" : "text-amber-400"}`;
+    }
+
+    // Lưu form "Chốt Thu & Quỹ Ngày"
+    function handleSaveDailyCashflow(e) {
+      e.preventDefault();
+      const docCp = state.docs.chiPhi;
+      if (!docCp) return;
+
+      const rowNum = parseInt(document.getElementById("dailyDaySelect").value, 10);
+      const day = state.chiPhiDays.find((d) => d.row === rowNum);
+      if (!day) return;
+
+      pushUndoSnapshot();
+
+      day.D = parseMoney(document.getElementById("inTm").value);
+      day.E = parseMoney(document.getElementById("inCk").value);
+      day.P = parseMoney(document.getElementById("inThuThem").value);
+      day.I = parseMoney(document.getElementById("inChiDuoc").value);
+      day.J = parseMoney(document.getElementById("inNoGoi").value);
+      day.K = parseMoney(document.getElementById("inNopNh").value);
+      day.L = parseMoney(document.getElementById("inChiSep").value);
+      day.M = parseMoney(document.getElementById("inChiCk").value);
+      day.N = parseMoney(document.getElementById("inTienThuoc").value);
+      day.G = parseMoney(document.getElementById("inTienCom").value);
+      day.H = parseMoney(document.getElementById("inChiKhac").value);
+
+      // Ghi xuống XML của hàng đó
+      writeNumericCell(docCp, `D${rowNum}`, day.D, false);
+      writeNumericCell(docCp, `E${rowNum}`, day.E, false);
+      writeNumericCell(docCp, `G${rowNum}`, day.G, true);
+      writeNumericCell(docCp, `H${rowNum}`, day.H, true);
+      writeNumericCell(docCp, `I${rowNum}`, day.I, true);
+      writeNumericCell(docCp, `J${rowNum}`, day.J, true);
+      writeNumericCell(docCp, `K${rowNum}`, day.K, true);
+      writeNumericCell(docCp, `L${rowNum}`, day.L, true);
+      writeNumericCell(docCp, `M${rowNum}`, day.M, true);
+      writeNumericCell(docCp, `N${rowNum}`, day.N, true);
+      writeNumericCell(docCp, `P${rowNum}`, day.P, true);
+
+      recalculateAllFormulas();
+      renderAllUI();
+
+      showToast(
+        `Đã cập nhật ngày ${day.dateLabel}`,
+        `TỔNG THU (C${rowNum}) = ${formatVND(day.C)} | TỔNG THU THÁNG (C38) đã được đồng bộ.`,
+        "success"
+      );
+    }
+
+    // Thêm hoặc Sửa khoản chi trong danh sách dòng 61+
+    function handleSaveExpenseItem(e) {
+      e.preventDefault();
+      const docCp = state.docs.chiPhi;
+      if (!docCp) return;
+
+      const editRowStr = document.getElementById("expEditRowIndex").value;
+      const targetDayRow = parseInt(document.getElementById("expDaySelect").value, 10);
+      const targetCol = document.getElementById("expTargetCol").value; // H, G, hoặc M
+      const desc = document.getElementById("expDesc").value.trim();
+      const amount = parseMoney(document.getElementById("expAmount").value);
+
+      if (!desc || amount <= 0) {
+        showToast("Dữ liệu chưa hợp lệ", "Vui lòng nhập nội dung chi và số tiền lớn hơn 0.", "warning");
+        return;
+      }
+
+      const dayObj = state.chiPhiDays.find((d) => d.row === targetDayRow);
+      if (!dayObj) return;
+
+      pushUndoSnapshot();
+
+      const styleB = getCellStyle(docCp, "B62") || getCellStyle(docCp, "B61");
+      const styleC = getCellStyle(docCp, "C62") || getCellStyle(docCp, "C61");
+      const styleD = getCellStyle(docCp, "D62") || getCellStyle(docCp, "D61");
+
+      if (editRowStr) {
+        // CHẾ ĐỘ SỬA KHOẢN CHI CŨ
+        const editRow = parseInt(editRowStr, 10);
+        const existingItem = state.chiPhiDetails.find((it) => it.row === editRow);
+        if (existingItem) {
+          // Trừ ngược số tiền cũ khỏi ngày cũ (nếu khớp ngày)
+          const oldDay = state.chiPhiDays.find((d) => d.dateLabel === existingItem.dateLabel);
+          if (oldDay) {
+            if (oldDay.H >= existingItem.amount) {
+              oldDay.H -= existingItem.amount;
+              writeNumericCell(docCp, `H${oldDay.row}`, oldDay.H, true);
+            } else if (oldDay.G >= existingItem.amount) {
+              oldDay.G -= existingItem.amount;
+              writeNumericCell(docCp, `G${oldDay.row}`, oldDay.G, true);
+            } else if (oldDay.M >= existingItem.amount) {
+              oldDay.M -= existingItem.amount;
+              writeNumericCell(docCp, `M${oldDay.row}`, oldDay.M, true);
+            }
+          }
+
+          // Cộng số tiền mới vào ngày & cột mới
+          dayObj[targetCol] = (dayObj[targetCol] || 0) + amount;
+          writeNumericCell(docCp, `${targetCol}${dayObj.row}`, dayObj[targetCol], true);
+
+          // Ghi đè dòng chi tiết
+          writeStringCell(docCp, `B${editRow}`, desc, styleB);
+          writeNumericCell(docCp, `C${editRow}`, amount, false, styleC);
+          if (dayObj.dateSerial) {
+            writeNumericCell(docCp, `D${editRow}`, dayObj.dateSerial, false, styleD);
+          } else {
+            writeStringCell(docCp, `D${editRow}`, dayObj.dateLabel, styleD);
+          }
+
+          existingItem.desc = desc;
+          existingItem.amount = amount;
+          existingItem.dateSerial = dayObj.dateSerial;
+          existingItem.dateLabel = dayObj.dateLabel;
+        }
+        cancelEditExpenseMode();
+      } else {
+        // CHẾ ĐỘ THÊM KHOẢN CHI MỚI VÀO DÒNG TRỐNG TIẾP THEO TỪ 61+
+        let newRow = 61;
+        if (state.chiPhiDetails.length > 0) {
+          newRow = Math.max(...state.chiPhiDetails.map((x) => x.row)) + 1;
+        }
+
+        writeStringCell(docCp, `B${newRow}`, desc, styleB);
+        writeNumericCell(docCp, `C${newRow}`, amount, false, styleC);
+        if (dayObj.dateSerial) {
+          writeNumericCell(docCp, `D${newRow}`, dayObj.dateSerial, false, styleD);
+        } else {
+          writeStringCell(docCp, `D${newRow}`, dayObj.dateLabel, styleD);
+        }
+
+        // Cộng dồn lên cột G / H / M của ngày tương ứng ở bảng trên
+        dayObj[targetCol] = (dayObj[targetCol] || 0) + amount;
+        writeNumericCell(docCp, `${targetCol}${dayObj.row}`, dayObj[targetCol], true);
+
+        state.chiPhiDetails.push({
+          row: newRow,
+          desc,
+          amount,
+          dateSerial: dayObj.dateSerial,
+          dateLabel: dayObj.dateLabel,
+        });
+      }
+
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+
+      recalculateAllFormulas();
+      loadDayIntoDailyForm(dayObj.row);
+      renderAllUI();
+
+      showToast(
+        "Đã ghi nhận khoản chi",
+        `Đã lưu "${desc}" (${formatVND(amount)}) và cộng dồn lên cột ${targetCol}${dayObj.row}.`,
+        "success"
+      );
+    }
+
+    function startEditExpense(rowNum) {
+      const item = state.chiPhiDetails.find((it) => it.row === rowNum);
+      if (!item) return;
+
+      // Chuyển sang tab Nhập Khoản Chi
+      switchLeftTab("expense");
+
+      document.getElementById("expEditRowIndex").value = item.row;
+      document.getElementById("expEditRowLabel").textContent = item.row;
+      document.getElementById("expEditBanner").classList.remove("hidden");
+      document.getElementById("expEditBanner").classList.add("flex");
+      document.getElementById("btnSubmitExp").textContent = "Cập Nhật Khoản Chi Này";
+
+      const matchDay = state.chiPhiDays.find((d) => d.dateLabel === item.dateLabel);
+      if (matchDay) {
+        document.getElementById("expDaySelect").value = matchDay.row;
+      }
+      document.getElementById("expDesc").value = item.desc;
+      document.getElementById("expAmount").value = formatNumber(item.amount);
+      document.getElementById("expDesc").focus();
+    }
+
+    function cancelEditExpenseMode() {
+      document.getElementById("expEditRowIndex").value = "";
+      document.getElementById("expEditBanner").classList.add("hidden");
+      document.getElementById("expEditBanner").classList.remove("flex");
+      document.getElementById("btnSubmitExp").textContent = "Lưu Khoản Chi & Cộng Bảng Ngày";
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+    }
+
+    function deleteExpenseItem(rowNum) {
+      const docCp = state.docs.chiPhi;
+      const idx = state.chiPhiDetails.findIndex((it) => it.row === rowNum);
+      if (!docCp || idx === -1) return;
+
+      const item = state.chiPhiDetails[idx];
+      pushUndoSnapshot();
+
+      // Trừ ngược số tiền khỏi ngày tương ứng ở bảng trên
+      const matchDay = state.chiPhiDays.find((d) => d.dateLabel === item.dateLabel);
+      if (matchDay) {
+        if (matchDay.H >= item.amount) {
+          matchDay.H -= item.amount;
+          writeNumericCell(docCp, `H${matchDay.row}`, matchDay.H, true);
+        } else if (matchDay.G >= item.amount) {
+          matchDay.G -= item.amount;
+          writeNumericCell(docCp, `G${matchDay.row}`, matchDay.G, true);
+        } else if (matchDay.M >= item.amount) {
+          matchDay.M -= item.amount;
+          writeNumericCell(docCp, `M${matchDay.row}`, matchDay.M, true);
+        }
+      }
+
+      // Xóa trắng ô B, C, D tại dòng này trong XML
+      clearCellContent(docCp, `B${rowNum}`);
+      clearCellContent(docCp, `C${rowNum}`);
+      clearCellContent(docCp, `D${rowNum}`);
+
+      state.chiPhiDetails.splice(idx, 1);
+
+      recalculateAllFormulas();
+      if (matchDay) loadDayIntoDailyForm(matchDay.row);
+      renderAllUI();
+
+      showToast("Đã xóa khoản chi", `Đã xóa "${item.desc}" và tự động trừ ngược trên bảng tổng hợp ngày.`, "info");
+    }
+
+    // =========================================================================
+    // 7. NGHIỆP VỤ SHEET "BS KHANH"
+    // =========================================================================
+
+    function loadDayIntoBkForm(rowNum) {
+      const day = state.bsKhanhDays.find((d) => d.row === Number(rowNum));
+      if (!day) return;
+
+      document.getElementById("bkDaySelect").value = day.row;
+      document.getElementById("bkInPayTm").value = formatNumber(day.G);
+      document.getElementById("bkInPayCk").value = formatNumber(day.H);
+      document.getElementById("bkInChi1").value = formatNumber(day.I);
+      document.getElementById("bkInChi2").value = formatNumber(day.J);
+      document.getElementById("bkInNote").value = day.N || "";
+
+      updateBkPreview();
+    }
+
+    function updateBkPreview() {
+      const rowNum = parseInt(document.getElementById("bkDaySelect").value, 10);
+      const day = state.bsKhanhDays.find((d) => d.row === rowNum);
+
+      const payTm = parseMoney(document.getElementById("bkInPayTm").value);
+      const payCk = parseMoney(document.getElementById("bkInPayCk").value);
+      const chi1 = parseMoney(document.getElementById("bkInChi1").value);
+      const chi2 = parseMoney(document.getElementById("bkInChi2").value);
+
+      const sumPay = payTm + payCk;
+      let bienLai = sumPay;
+      if (day && !day.cIsFormula) {
+        const sumService = day.C + day.D + day.E;
+        bienLai = sumPay > 0 ? sumPay : sumService;
+      }
+
+      // Công thức Nộp TM = Thu TM - Chi TM
+      const nopTm = payTm - (chi1 + chi2);
+      const thucNhan = payTm - chi1 - chi2;
+
+      const nopTmEl = document.getElementById("bkInNopTm");
+      nopTmEl.value = formatNumber(nopTm);
+      nopTmEl.className = `w-full rounded-lg border px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none ${
+        nopTm < 0
+          ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+          : "border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300"
+      }`;
+
+      document.getElementById("bkPreviewBienLai").textContent = formatVND(bienLai);
+      const thucNhanEl = document.getElementById("bkPreviewThucNhan");
+      thucNhanEl.textContent = formatVND(thucNhan);
+      thucNhanEl.className = `text-base font-bold font-mono tabular-nums ${thucNhan < 0 ? "text-rose-400" : "text-amber-400"}`;
+    }
+
+    function handleSaveBsKhanh(e) {
+      e.preventDefault();
+      const docBk = state.docs.bsKhanh;
+      if (!docBk) return;
+
+      const rowNum = parseInt(document.getElementById("bkDaySelect").value, 10);
+      const day = state.bsKhanhDays.find((d) => d.row === rowNum);
+      if (!day) return;
+
+      pushUndoSnapshot();
+
+      day.G = parseMoney(document.getElementById("bkInPayTm").value);
+      day.H = parseMoney(document.getElementById("bkInPayCk").value);
+      day.I = parseMoney(document.getElementById("bkInChi1").value);
+      day.J = parseMoney(document.getElementById("bkInChi2").value);
+      // Công thức: Nộp TM (L) = Thu TM (G) - Chi TM (I + J)
+      day.L = day.G - (day.I + day.J);
+      day.N = document.getElementById("bkInNote").value.trim();
+
+      if (!day.cIsFormula && day.D === 0 && day.E === 0) {
+        day.C = day.G + day.H;
+        writeNumericCell(docBk, `C${rowNum}`, day.C, true);
+      }
+
+      writeNumericCell(docBk, `G${rowNum}`, day.G, true);
+      writeNumericCell(docBk, `H${rowNum}`, day.H, true);
+      writeNumericCell(docBk, `I${rowNum}`, day.I, true);
+      writeNumericCell(docBk, `J${rowNum}`, day.J, true);
+      writeFormulaCell(docBk, `L${rowNum}`, `G${rowNum}-I${rowNum}-J${rowNum}`, day.L);
+      writeStringCell(docBk, `N${rowNum}`, day.N);
+
+      recalculateAllFormulas();
+      renderAllUI();
+
+      showToast(
+        `Đã cập nhật BS KHANH — ${day.dateLabel}`,
+        `Nộp TM (L${rowNum}) = ${formatVND(day.L)} | Tổng biên lai (F${rowNum}) = ${formatVND(day.F)}.`,
+        "success"
+      );
+    }
+
+    // =========================================================================
+    // 8. RENDER GIAO DIỆN (KPIs & BẢNG DỮ LIỆU)
+    // =========================================================================
+
+    function renderAllUI() {
+      renderChiPhiView();
+      renderBsKhanhView();
+    }
+
+    function renderChiPhiView() {
+      // Tính tổng KPI
+      let sumC = 0, sumD = 0, sumE = 0, sumF = 0, sumM = 0;
+      state.chiPhiDays.forEach((d) => {
+        sumC += d.C;
+        sumD += d.D;
+        sumE += d.E;
+        sumF += d.F;
+        sumM += d.M;
+      });
+      const tongChiNgay = sumF + sumM;
+      const tongChiTietPk = state.chiPhiDetails.reduce((acc, x) => acc + x.amount, 0);
+      const lech = sumF - tongChiTietPk;
+
+      document.getElementById("kpiCpTongThu").textContent = formatVND(sumC);
+      document.getElementById("kpiCpThuSub").textContent = `TM (D38): ${formatNumber(sumD)} | CK (E38): ${formatNumber(sumE)}`;
+
+      document.getElementById("kpiCpTongChi").textContent = formatVND(tongChiNgay);
+      document.getElementById("kpiCpChiSub").textContent = `Chi TM (F38): ${formatNumber(sumF)} | Chi CK (M38): ${formatNumber(sumM)}`;
+
+      document.getElementById("kpiCpChiTietPk").textContent = formatVND(tongChiTietPk);
+      document.getElementById("kpiCpChiTietCount").textContent = `${state.chiPhiDetails.length} khoản chi đã liệt kê`;
+
+      const lechEl = document.getElementById("kpiCpLech");
+      const lechSub = document.getElementById("kpiCpLechStatus");
+      lechEl.textContent = formatVND(lech);
+      if (lech === 0) {
+        lechEl.className = "text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-500";
+        lechSub.textContent = "✓ Đã khớp 100% giữa bảng ngày (F38) và chi tiết PK (C60)";
+      } else {
+        lechEl.className = "text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-500";
+        lechSub.textContent = lech > 0 ? "Bảng ngày lớn hơn chi tiết PK" : "Chi tiết PK lớn hơn bảng ngày";
+      }
+
+      // Render bảng Chi Tiết Phí PK (Dòng 61+)
+      const keyword = document.getElementById("searchExpenseInput").value.trim().toLowerCase();
+      const expBody = document.getElementById("expenseDetailBody");
+      const filteredExp = state.chiPhiDetails.filter((it) =>
+        it.desc.toLowerCase().includes(keyword) || it.dateLabel.toLowerCase().includes(keyword)
+      );
+
+      if (filteredExp.length === 0) {
+        expBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Không có khoản chi nào phù hợp</td></tr>`;
+      } else {
+        expBody.innerHTML = filteredExp
+          .map(
+            (it) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <td class="py-2 px-3 font-mono text-slate-400">#${it.row}</td>
+            <td class="py-2 px-3 font-mono text-slate-500 dark:text-slate-400">${it.dateLabel}</td>
+            <td class="py-2 px-3 font-medium">${escapeHtml(it.desc)}</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-rose-600 dark:text-rose-400">${formatNumber(it.amount)}</td>
+            <td class="py-2 px-3 text-center space-x-1.5">
+              <button onclick="startEditExpense(${it.row})" class="px-2 py-1 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 font-medium cursor-pointer">Sửa</button>
+              <button onclick="deleteExpenseItem(${it.row})" class="px-2 py-1 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-medium cursor-pointer">Xóa</button>
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      // Render bảng Tổng Hợp 31 Ngày
+      const onlyActive = document.getElementById("chkOnlyActiveDays").checked;
+      const dailyBody = document.getElementById("dailySummaryBody");
+      const daysToShow = onlyActive
+        ? state.chiPhiDays.filter((d) => d.C !== 0 || d.F !== 0 || d.M !== 0 || d.O !== 0)
+        : state.chiPhiDays;
+
+      dailyBody.innerHTML = daysToShow
+        .map(
+          (d) => `
+        <tr onclick="selectDailyRow(${d.row})" class="hover:bg-emerald-500/5 cursor-pointer transition">
+          <td class="py-2 px-3 font-semibold text-slate-700 dark:text-slate-200">${d.dateLabel}</td>
+          <td class="py-2 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${formatNumber(d.C)}</td>
+          <td class="py-2 px-3 text-right text-slate-600 dark:text-slate-300">${formatNumber(d.D)}</td>
+          <td class="py-2 px-3 text-right text-slate-600 dark:text-slate-300">${formatNumber(d.E)}</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-600 dark:text-rose-400">${formatNumber(d.F)}</td>
+          <td class="py-2 px-3 text-right text-slate-500">${formatNumber(d.M)}</td>
+          <td class="py-2 px-3 text-right font-semibold ${d.O < 0 ? "text-rose-500" : "text-amber-600 dark:text-amber-400"}">${formatNumber(d.O)}</td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    function renderBsKhanhView() {
+      let sumC = 0, sumD = 0, sumE = 0, sumF = 0, sumG = 0, sumH = 0, sumI = 0, sumJ = 0, sumK = 0, sumL = 0;
+      state.bsKhanhDays.forEach((d) => {
+        sumC += d.C;
+        sumD += d.D;
+        sumE += d.E;
+        sumF += d.F;
+        sumG += d.G;
+        sumH += d.H;
+        sumI += d.I;
+        sumJ += d.J;
+        sumK += d.K;
+        sumL += d.L;
+      });
+
+      document.getElementById("kpiBkDvKham").textContent = formatVND(sumC);
+      document.getElementById("kpiBkSubXray").textContent = `X-Quang (D36): ${formatNumber(sumD)} | Siêu âm (E36): ${formatNumber(sumE)}`;
+      document.getElementById("kpiBkTongBienLai").textContent = formatVND(sumF);
+      document.getElementById("kpiBkBnThanhToan").textContent = formatVND(sumG + sumH);
+      document.getElementById("kpiBkSubPay").textContent = `TM (G36): ${formatNumber(sumG)} | CK (H36): ${formatNumber(sumH)}`;
+      document.getElementById("kpiBkThucNhan").textContent = formatVND(sumK);
+      document.getElementById("kpiBkSubChi").textContent = `Chi (I36+J36): ${formatNumber(sumI + sumJ)} | Nộp TM (L36): ${formatNumber(sumL)}`;
+
+      const onlyActive = document.getElementById("chkBkOnlyActive").checked;
+      const body = document.getElementById("bsKhanhTableBody");
+      const list = onlyActive
+        ? state.bsKhanhDays.filter((d) => d.F !== 0 || d.G !== 0 || d.H !== 0 || d.I !== 0 || d.J !== 0)
+        : state.bsKhanhDays;
+
+      body.innerHTML = list
+        .map(
+          (d) => `
+        <tr onclick="selectBkRow(${d.row})" class="hover:bg-emerald-500/5 cursor-pointer transition">
+          <td class="py-2 px-3 font-semibold text-slate-700 dark:text-slate-200">${d.dateLabel}</td>
+          <td class="py-2 px-3 text-right font-bold text-blue-600 dark:text-blue-400">${formatNumber(d.F)}</td>
+          <td class="py-2 px-3 text-right">${formatNumber(d.G)}</td>
+          <td class="py-2 px-3 text-right">${formatNumber(d.H)}</td>
+          <td class="py-2 px-3 text-right text-rose-600 dark:text-rose-400">${formatNumber(d.I + d.J)}</td>
+          <td class="py-2 px-3 text-right font-semibold ${d.L < 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}">${formatNumber(d.L)}</td>
+          <td class="py-2 px-3 text-right font-semibold text-amber-600 dark:text-amber-400">${formatNumber(d.K)}</td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Các hàm chọn nhanh từ bảng
+    window.selectDailyRow = function (rowNum) {
+      switchLeftTab("daily");
+      loadDayIntoDailyForm(rowNum);
+    };
+
+    window.selectBkRow = function (rowNum) {
+      loadDayIntoBkForm(rowNum);
+    };
+
+    window.startEditExpense = startEditExpense;
+    window.deleteExpenseItem = deleteExpenseItem;
+
+    function switchLeftTab(tabName) {
+      const btnExp = document.getElementById("tabLeftExpense");
+      const btnDaily = document.getElementById("tabLeftDaily");
+      const formExp = document.getElementById("formAddExpense");
+      const formDaily = document.getElementById("formDailyCashflow");
+
+      if (tabName === "expense") {
+        btnExp.className = "py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900 transition cursor-pointer";
+        btnDaily.className = "py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer";
+        formExp.classList.remove("hidden");
+        formDaily.classList.add("hidden");
+      } else {
+        btnDaily.className = "py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900 transition cursor-pointer";
+        btnExp.className = "py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer";
+        formDaily.classList.remove("hidden");
+        formExp.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 9. KHỞI TẠO SỰ KIỆN MỞ FILE, KÉO THẢ & GIAO DIỆN
+    // =========================================================================
+
+    async function openFileWithPicker() {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [
+              {
+                description: "Excel Workbook (*.xlsx)",
+                accept: {
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+                },
+              },
+            ],
+            multiple: false,
+          });
+          const file = await handle.getFile();
+          const buffer = await file.arrayBuffer();
+          await loadWorkbookFromBuffer(buffer, file.name, handle);
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            console.warn("Fallback sang input file:", err);
+            document.getElementById("fallbackFileInput").click();
+          }
+        }
+      } else {
+        document.getElementById("fallbackFileInput").click();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Nút mở file
+      document.getElementById("btnOpenFile").addEventListener("click", openFileWithPicker);
+      document.getElementById("btnEmptyOpen").addEventListener("click", openFileWithPicker);
+
+      // Fallback <input type="file">
+      document.getElementById("fallbackFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const buffer = await file.arrayBuffer();
+        await loadWorkbookFromBuffer(buffer, file.name, null);
+        e.target.value = "";
+      });
+
+      // Kéo thả file (Drag & Drop) toàn trang
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        document.getElementById("dropZone")?.classList.add("border-emerald-500", "bg-emerald-500/5");
+      });
+      window.addEventListener("dragleave", () => {
+        document.getElementById("dropZone")?.classList.remove("border-emerald-500", "bg-emerald-500/5");
+      });
+      window.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        document.getElementById("dropZone")?.classList.remove("border-emerald-500", "bg-emerald-500/5");
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.name.toLowerCase().endsWith(".xlsx")) {
+          const buffer = await file.arrayBuffer();
+          await loadWorkbookFromBuffer(buffer, file.name, null);
+        } else if (file) {
+          showToast("Sai định dạng tệp", "Vui lòng chọn tệp báo cáo Excel có đuôi .xlsx", "warning");
+        }
+      });
+
+      // Các nút lưu / tải / hoàn tác / đổi theme
+      document.getElementById("btnSaveDirect").addEventListener("click", handleSaveDirectToFile);
+      document.getElementById("btnDownloadUpdated").addEventListener("click", handleDownloadUpdatedFile);
+      document.getElementById("btnUndo").addEventListener("click", undoLastAction);
+
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
+
+      // Chuyển đổi giữa 2 sheet
+      document.querySelectorAll(".sheet-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sheet-tab").forEach((b) => {
+            b.className = "sheet-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+          });
+          btn.className = "sheet-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
+
+          const target = btn.getAttribute("data-sheet");
+          state.activeSheet = target;
+          if (target === "CHI PHI CHI TIẾT") {
+            document.getElementById("viewChiPhi").classList.remove("hidden");
+            document.getElementById("viewBsKhanh").classList.add("hidden");
+          } else {
+            document.getElementById("viewChiPhi").classList.add("hidden");
+            document.getElementById("viewBsKhanh").classList.remove("hidden");
+          }
+        });
+      });
+
+      // Chuyển tab bên trái sheet CHI PHI CHI TIẾT
+      document.getElementById("tabLeftExpense").addEventListener("click", () => switchLeftTab("expense"));
+      document.getElementById("tabLeftDaily").addEventListener("click", () => switchLeftTab("daily"));
+
+      // Sự kiện form Chi Phí & Chốt Ngày
+      document.getElementById("formAddExpense").addEventListener("submit", handleSaveExpenseItem);
+      document.getElementById("btnCancelEditExp").addEventListener("click", cancelEditExpenseMode);
+      document.getElementById("formDailyCashflow").addEventListener("submit", handleSaveDailyCashflow);
+      document.getElementById("dailyDaySelect").addEventListener("change", (e) => loadDayIntoDailyForm(e.target.value));
+
+      // Format tiền tệ khi gõ vào các ô input
+      const formatOnInput = (el, callback) => {
+        el.addEventListener("input", () => {
+          const raw = el.value.replace(/[^\d]/g, "");
+          el.value = raw ? parseInt(raw, 10).toLocaleString("vi-VN") : "";
+          if (callback) callback();
+        });
+      };
+
+      formatOnInput(document.getElementById("expAmount"));
+      document.querySelectorAll(".money-input").forEach((inp) => formatOnInput(inp, updateDailyPreview));
+      document.querySelectorAll(".bk-input").forEach((inp) => formatOnInput(inp, updateBkPreview));
+
+      // Lọc & tìm kiếm bảng
+      document.getElementById("searchExpenseInput").addEventListener("input", renderChiPhiView);
+      document.getElementById("chkOnlyActiveDays").addEventListener("change", renderChiPhiView);
+      document.getElementById("chkBkOnlyActive").addEventListener("change", renderBsKhanhView);
+
+      // Sự kiện sheet BS KHANH
+      document.getElementById("bkDaySelect").addEventListener("change", (e) => loadDayIntoBkForm(e.target.value));
+      document.getElementById("formBsKhanh").addEventListener("submit", handleSaveBsKhanh);
+    });
+  </script>
+</body>
+</html>
