@@ -2307,6 +2307,15 @@
 
     async function handleSaveDirectToFile() {
       if (!state.zip) return;
+      if (state.driveFileId) {
+        if (!state.driveAccessToken) {
+          showToast("Phiên Google Drive đã hết hạn", "Vui lòng bấm nút Google Drive để kết nối lại trước khi ghi đè.", "warning");
+          document.getElementById("gdriveModal").classList.remove("hidden");
+          return;
+        }
+        await saveWorkbookToGdrive(false);
+        return;
+      }
       try {
         const blob = await buildUpdatedXlsxBlob();
 
@@ -3521,6 +3530,10 @@
           ? `File Drive đang liên kết: ${state.fileName}`
           : "Chưa liên kết file Drive nào";
       }
+      const btnSaveDirectSpan = document.querySelector("#btnSaveDirect span");
+      if (btnSaveDirectSpan) {
+        btnSaveDirectSpan.textContent = state.driveFileId ? "Ghi Đè Lên Drive" : "Ghi Lên File Gốc";
+      }
     }
 
     function setGdriveConnectedUI(connected) {
@@ -3582,7 +3595,7 @@
 
       try {
         const q = encodeURIComponent("mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
-        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime desc&pageSize=30`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime desc&pageSize=30&includeItemsFromAllDrives=true&supportsAllDrives=true`;
         const res = await fetch(url, {
           headers: { Authorization: `Bearer ${state.driveAccessToken}` },
         });
@@ -3640,15 +3653,18 @@
       try {
         let fileName = knownName;
         if (!fileName) {
-          const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name`, {
+          const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType&supportsAllDrives=true`, {
             headers: { Authorization: `Bearer ${state.driveAccessToken}` },
           });
           if (!metaRes.ok) throw new Error("Không tìm thấy file hoặc không có quyền truy cập.");
           const meta = await metaRes.json();
+          if (meta.mimeType === "application/vnd.google-apps.spreadsheet") {
+            throw new Error("File này là Google Sheets, không phải file Excel (.xlsx). Vui lòng tải về dạng .xlsx rồi upload lại lên Drive để ghi đè trực tiếp.");
+          }
           fileName = meta.name || "gdrive_report.xlsx";
         }
 
-        const mediaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+        const mediaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`, {
           headers: { Authorization: `Bearer ${state.driveAccessToken}` },
         });
         if (!mediaRes.ok) throw new Error("Không thể tải nội dung file từ Google Drive.");
@@ -3669,7 +3685,7 @@
       try {
         const blob = await buildUpdatedXlsxBlob();
         if (!asNew && state.driveFileId) {
-          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(state.driveFileId)}?uploadType=media`, {
+          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(state.driveFileId)}?uploadType=media&supportsAllDrives=true`, {
             method: "PATCH",
             headers: {
               Authorization: `Bearer ${state.driveAccessToken}`,
@@ -3677,9 +3693,24 @@
             },
             body: blob,
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: Không thể cập nhật file trên Drive.`);
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) errMsg += `: ${errJson.error.message}`;
+            } catch {}
+            if (res.status === 401) {
+              state.driveAccessToken = null;
+              setGdriveConnectedUI(false);
+              throw new Error("Phiên đăng nhập Google Drive đã hết hạn. Vui lòng kết nối lại Drive.");
+            }
+            if (res.status === 403) {
+              throw new Error(`Không có quyền ghi đè file này (${errMsg}). Hãy kiểm tra bạn đã cấp quyền Chỉnh sửa (Editor) cho tài khoản Google này chưa.`);
+            }
+            throw new Error(`Không thể ghi đè file trên Drive (${errMsg}).`);
+          }
           setDirty(false);
-          showToast("Đã đồng bộ lên Google Drive", `Đã ghi đè cập nhật lên file "${state.fileName}" trên Drive.`, "success");
+          showToast("Đã ghi đè lên Google Drive!", `File "${state.fileName}" trên Drive đã được cập nhật trực tiếp.`, "success");
         } else {
           const outName = state.fileName ? state.fileName.replace(/\.xlsx$/i, "_UPDATED.xlsx") : "BaoCao_Updated.xlsx";
           const metadata = { name: outName, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
@@ -3687,7 +3718,7 @@
           form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
           form.append("file", blob);
 
-          const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+          const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true", {
             method: "POST",
             headers: { Authorization: `Bearer ${state.driveAccessToken}` },
             body: form,
