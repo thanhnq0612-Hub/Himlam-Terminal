@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- JSZip 3.10.1 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Identity Services (OAuth2 for Google Drive) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -190,6 +192,97 @@
   </div>
 
 
+  <!-- ===================================================================== -->
+  <!-- MODAL KẾT NỐI GOOGLE DRIVE                                            -->
+  <!-- ===================================================================== -->
+  <div id="gdriveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Kết Nối Dữ Liệu Google Drive</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mở và đồng bộ trực tiếp file Excel (.xlsx) từ Google Drive</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseGdriveModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Trạng thái & Cấu hình OAuth -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">1. Xác Thực Google Drive</span>
+            <span id="gdriveAuthBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Chưa kết nối</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+            <div class="sm:col-span-8">
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Google OAuth Client ID (Web Application)</label>
+              <input type="text" id="gdriveClientId" placeholder="xxxx-xxxx.apps.googleusercontent.com" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="sm:col-span-4 flex gap-2">
+              <button type="button" id="btnGdriveConnect" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition cursor-pointer">
+                Kết Nối Drive
+              </button>
+              <button type="button" id="btnGdriveDisconnect" class="hidden py-2 px-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-semibold text-xs transition cursor-pointer">
+                Ngắt
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            * Nhập OAuth Client ID từ Google Cloud Console (đã thêm domain trang web vào Authorized JavaScript origins). Hệ thống sẽ tự ghi nhớ Client ID trên trình duyệt này.
+          </p>
+        </div>
+
+        <!-- Mở nhanh bằng Link / File ID -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">2. Mở Nhanh Từ Link Hoặc File ID</div>
+          <div class="flex gap-2">
+            <input type="text" id="gdriveDirectInput" placeholder="Dán link Google Drive hoặc File ID..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="btnGdriveOpenById" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition cursor-pointer">
+              Mở File
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách file Excel trên Drive -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">3. Danh Sách File Excel (.xlsx) Trên Drive</span>
+            <div class="flex items-center gap-2">
+              <input type="text" id="gdriveSearchInput" placeholder="Tìm tên file..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
+              <button type="button" id="btnGdriveRefreshList" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
+                Tải danh sách
+              </button>
+            </div>
+          </div>
+          <div id="gdriveFileList" class="max-h-56 overflow-y-auto space-y-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-950/40">
+            <div class="py-6 text-center text-xs text-slate-400">Kết nối Google Drive để xem danh sách file Excel (.xlsx)</div>
+          </div>
+        </div>
+
+        <!-- Lưu lên Drive -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <span id="gdriveActiveFileLabel" class="text-xs text-slate-500 dark:text-slate-400 font-mono truncate max-w-xs">Chưa liên kết file Drive nào</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnGdriveSaveAsNew" disabled class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition cursor-pointer">
+              Lưu Thành File Mới Trên Drive
+            </button>
+            <button type="button" id="btnGdriveSaveOverwrite" disabled class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition cursor-pointer">
+              Cập Nhật Lên File Drive Gốc
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- THANH CÔNG CỤ TRÊN CÙNG (TOP BAR) -->
   <header id="appHeader" class="hidden sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -220,6 +313,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path>
           </svg>
           <span>Mở File Excel (.xlsx)</span>
+        </button>
+
+        <button id="btnOpenGdrive" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 hover:bg-blue-600/25 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+          </svg>
+          <span>Google Drive</span>
         </button>
 
         <button id="btnSaveDirect" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm shadow-emerald-600/20 cursor-pointer">
@@ -294,6 +394,9 @@
         <button id="btnEmptyOpen" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition cursor-pointer">
           Chọn File Excel Từ Máy Tính
         </button>
+        <button id="btnEmptyGdrive" type="button" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/20 transition cursor-pointer">
+          Kết Nối Google Drive
+        </button>
       </div>
       <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left text-xs text-slate-500 dark:text-slate-400">
         <div class="flex items-start gap-2">
@@ -347,8 +450,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Tổng Thu Tháng (C38)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C7:C37)</span>
+            <span>Tổng Thu Tháng</span>
           </div>
           <div id="kpiCpTongThu" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
           <div id="kpiCpThuSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (I38): 0 | CK (J38): 0</div>
@@ -356,8 +458,7 @@
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Tổng Chi Bảng Ngày (C39)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">K38 + R38</span>
+            <span>Tổng Chi Bảng Ngày</span>
           </div>
           <div id="kpiCpTongChi" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
           <div id="kpiCpChiSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (K38): 0 | CK (R38): 0</div>
@@ -374,8 +475,7 @@
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Đối Soát Lệch (J59)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">C39 - C60</span>
+            <span>Đối Soát Lệch</span>
           </div>
           <div id="kpiCpLech" class="text-xl sm:text-2xl font-bold font-mono tabular-nums">0 ₫</div>
           <div id="kpiCpLechStatus" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đang kiểm tra khớp số...</div>
@@ -448,9 +548,6 @@
             <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-1">
                 <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">1. Doanh Thu Trong Ngày</div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  C = SUM(D:H) | I = C - J
-                </span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
@@ -482,9 +579,9 @@
                 <div>
                   <label class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                     <span>Tiền mặt (Cột I)</span>
-                    <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">= C - J</span>
+                    <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Tự động</span>
                   </label>
-                  <input type="text" id="inTm" readonly tabindex="-1" title="Tự động tính: Tổng thu (C) - Chuyển khoản (J)" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
+                  <input type="text" id="inTm" readonly tabindex="-1" title="Tự động tính" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
                 </div>
               </div>
               <div>
@@ -535,11 +632,11 @@
 
             <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 grid grid-cols-2 gap-3">
               <div>
-                <div class="text-[11px] text-slate-400">Xem trước TỔNG THU (C = SUM(D:H))</div>
+                <div class="text-[11px] text-slate-400">Xem trước TỔNG THU</div>
                 <div id="previewTongThu" class="text-base font-bold font-mono text-emerald-400 tabular-nums">0 ₫</div>
               </div>
               <div>
-                <div class="text-[11px] text-slate-400">Xem trước TM CÒN LẠI (T)</div>
+                <div class="text-[11px] text-slate-400">Xem trước TM CÒN LẠI</div>
                 <div id="previewConLai" class="text-base font-bold font-mono text-amber-400 tabular-nums">0 ₫</div>
               </div>
             </div>
@@ -620,8 +717,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Tổng DV Khám (C36)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C5:C35)</span>
+            <span>Tổng DV Khám</span>
           </div>
           <div id="kpiBkDvKham" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
           <div id="kpiBkSubXray" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">X-Quang (D36): 0 | Siêu âm (E36): 0</div>
@@ -629,8 +725,7 @@
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Tổng Biên Lai (F36 &amp; B41)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">G + H</span>
+            <span>Tổng Biên Lai</span>
           </div>
           <div id="kpiBkTongBienLai" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
           <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đồng bộ tự động với ô B41</div>
@@ -647,8 +742,7 @@
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Thực Nhận / Nộp TM (L36)</span>
-            <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">Thu TM - Chi TM</span>
+            <span>Thực Nhận / Nộp TM</span>
           </div>
           <div id="kpiBkThucNhan" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
           <div id="kpiBkSubChi" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi (I36+J36): 0 | Nộp TM (L36): 0</div>
@@ -672,9 +766,6 @@
           <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-1">
               <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Bệnh Nhân Thanh Toán &amp; Chi Tại Quầy</div>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                Nộp TM = Thu TM - Chi TM
-              </span>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -696,9 +787,9 @@
               <div>
                 <label class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
                   <span>Nộp TM (Cột L)</span>
-                  <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">= Thu TM - Chi TM</span>
+                  <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Tự động</span>
                 </label>
-                <input type="text" id="bkInNopTm" readonly tabindex="-1" title="Tự động tính bằng công thức: Thu TM (G) - Chi TM (I + J)" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
+                <input type="text" id="bkInNopTm" readonly tabindex="-1" title="Tự động tính" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ghi chú (Cột N)</label>
@@ -709,11 +800,11 @@
 
           <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 grid grid-cols-2 gap-3">
             <div>
-              <div class="text-[11px] text-slate-400">Tổng Biên Lai (F = G + H)</div>
+              <div class="text-[11px] text-slate-400">Tổng Biên Lai</div>
               <div id="bkPreviewBienLai" class="text-base font-bold font-mono text-blue-400 tabular-nums">0 ₫</div>
             </div>
             <div>
-              <div class="text-[11px] text-slate-400">Nộp TM / Thực Nhận (L &amp; K)</div>
+              <div class="text-[11px] text-slate-400">Nộp TM / Thực Nhận</div>
               <div id="bkPreviewThucNhan" class="text-base font-bold font-mono text-amber-400 tabular-nums">0 ₫</div>
             </div>
           </div>
@@ -727,7 +818,7 @@
           <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-bold text-sm">Bảng Doanh Thu Chi Tiết 31 Ngày — BS KHANH (Dòng 5–35)</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào từng ngày để chỉnh sửa nhanh • Nộp TM (L) = Thu TM (G) - Chi TM (I+J)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào từng ngày để chỉnh sửa nhanh</p>
             </div>
             <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
               <input type="checkbox" id="chkBkOnlyActive" class="rounded text-emerald-600 focus:ring-emerald-500" />
@@ -796,8 +887,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Tổng Doanh Thu (Cột K)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C:J)</span>
+              <span>Tổng Doanh Thu</span>
             </div>
             <div id="kpiTdTongK" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
             <div id="kpiTdSubRevenue" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">BS (C→F): 0 | DV &amp; Thuốc (G→J): 0</div>
@@ -805,8 +895,7 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Nhận (L) &amp; Nhận CK (M)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">L = K - M</span>
+              <span>Nhận &amp; Nhận CK</span>
             </div>
             <div id="kpiTdTongL" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
             <div id="kpiTdSubLM" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nhận (L): 0 | Nhận CK (M): 0</div>
@@ -814,8 +903,7 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Chi Tiền Mặt (N) &amp; Chi CK (O)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">200k*(E/300k)</span>
+              <span>Chi Tiền Mặt &amp; Chi CK</span>
             </div>
             <div id="kpiTdTongNO" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
             <div id="kpiTdSubNO" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi Tiền Mặt (N): 0 | Chi CK (O): 0</div>
@@ -823,8 +911,7 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Thực Nhận Ròng (P + Q)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">(L-N) + (M-O)</span>
+              <span>Thực Nhận Ròng</span>
             </div>
             <div id="kpiTdTongPQ" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
             <div id="kpiTdSubPQ" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Thực Nhận TM (P): 0 | Nộp CK (Q): 0</div>
@@ -842,7 +929,7 @@
                   <h3 class="font-bold text-sm">Nhập Số Liệu Ngày — Tản Đà Quận 5</h3>
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">Sheet TIỀN KHÁM</span>
                 </div>
-                <p id="tdRowRangeLabel" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tự động đồng bộ công thức cột K, L, N, P, Q</p>
+                <p id="tdRowRangeLabel" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tự động đồng bộ số liệu ngày</p>
               </div>
             </div>
 
@@ -929,28 +1016,27 @@
             <!-- BẢNG XEM TRƯỚC 5 CỘT CÔNG THỨC TỰ ĐỘNG (K, L, N, P, Q) -->
             <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 space-y-2.5">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-400">Công Thức Tự Động Tính (Real-time)</span>
-                <span class="text-[10px] font-mono text-slate-400">Ghi công thức Excel</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-400">Tổng Hợp Tự Động (Real-time)</span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Cột K = SUM(C:J)</div>
+                  <div class="text-[10px] text-slate-400">Tổng Cộng (K)</div>
                   <div id="tdPrevK" class="font-bold font-mono text-emerald-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Nhận (L) = K - M</div>
+                  <div class="text-[10px] text-slate-400">Nhận (L)</div>
                   <div id="tdPrevL" class="font-bold font-mono text-blue-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Chi Tiền Mặt (N) = 200k*(E/300k)</div>
+                  <div class="text-[10px] text-slate-400">Chi Tiền Mặt (N)</div>
                   <div id="tdPrevN" class="font-bold font-mono text-rose-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Thực Nhận TM (P) = L - N</div>
+                  <div class="text-[10px] text-slate-400">Thực Nhận TM (P)</div>
                   <div id="tdPrevP" class="font-bold font-mono text-amber-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70 sm:col-span-2">
-                  <div class="text-[10px] text-slate-400 font-mono">Nộp CK (Q) = M - O</div>
+                  <div class="text-[10px] text-slate-400">Nộp CK (Q)</div>
                   <div id="tdPrevQ" class="font-bold font-mono text-purple-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
               </div>
@@ -1058,6 +1144,9 @@
       undoStack: [],
       isDirty: false,
       activeSheet: "CHI PHI CHI TIẾT",
+      driveFileId: null,
+      driveAccessToken: null,
+      driveFilesCache: [],
       tdZoomPercent: 100,
       tdTableExpanded: false,
 
@@ -1626,6 +1715,7 @@
 
         document.getElementById("btnSaveDirect").disabled = false;
         document.getElementById("btnDownloadUpdated").disabled = false;
+        updateGdriveActionButtons();
         setDirty(false);
 
         populateDayDropdowns();
@@ -3396,9 +3486,268 @@
       showToast("Đã xóa tài khoản", `Tài khoản @${username} đã được gỡ khỏi hệ thống.`, "info");
     };
 
+    // =========================================================================
+    // 10C. TÍCH HỢP GOOGLE DRIVE API v3 (OAuth2 Client-side)
+    // =========================================================================
+
+    const GDRIVE_CLIENT_ID_KEY = "clinic_terminal_gdrive_client_id_v1";
+    let gdriveTokenClient = null;
+
+    function loadSavedGdriveClientId() {
+      try {
+        return localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function saveGdriveClientId(val) {
+      try {
+        localStorage.setItem(GDRIVE_CLIENT_ID_KEY, val);
+      } catch (e) {}
+    }
+
+    function updateGdriveActionButtons() {
+      const hasToken = Boolean(state.driveAccessToken);
+      const hasZip = Boolean(state.zip);
+      const btnOverwrite = document.getElementById("btnGdriveSaveOverwrite");
+      const btnSaveNew = document.getElementById("btnGdriveSaveAsNew");
+      const lblActive = document.getElementById("gdriveActiveFileLabel");
+
+      if (btnSaveNew) btnSaveNew.disabled = !(hasToken && hasZip);
+      if (btnOverwrite) btnOverwrite.disabled = !(hasToken && hasZip && state.driveFileId);
+      if (lblActive) {
+        lblActive.textContent = state.driveFileId
+          ? `File Drive đang liên kết: ${state.fileName}`
+          : "Chưa liên kết file Drive nào";
+      }
+    }
+
+    function setGdriveConnectedUI(connected) {
+      const badge = document.getElementById("gdriveAuthBadge");
+      const btnDisconnect = document.getElementById("btnGdriveDisconnect");
+      if (connected) {
+        badge.textContent = "Đã kết nối Drive";
+        badge.className = "text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30";
+        btnDisconnect.classList.remove("hidden");
+      } else {
+        badge.textContent = "Chưa kết nối";
+        badge.className = "text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300";
+        btnDisconnect.classList.add("hidden");
+      }
+      updateGdriveActionButtons();
+    }
+
+    function connectGoogleDrive() {
+      const clientId = document.getElementById("gdriveClientId").value.trim();
+      if (!clientId) {
+        showToast("Thiếu Client ID", "Vui lòng nhập Google OAuth Client ID trước khi kết nối.", "warning");
+        return;
+      }
+      saveGdriveClientId(clientId);
+
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
+        showToast("Chưa tải được Google Auth", "Vui lòng kiểm tra kết nối mạng và thử lại.", "error");
+        return;
+      }
+
+      try {
+        gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: "https://www.googleapis.com/auth/drive",
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              state.driveAccessToken = resp.access_token;
+              setGdriveConnectedUI(true);
+              showToast("Kết nối Google Drive thành công", "Đang tải danh sách file Excel (.xlsx) từ Drive...", "success");
+              fetchGdriveExcelFiles();
+            } else {
+              showToast("Xác thực thất bại", resp?.error || "Không nhận được access token.", "error");
+            }
+          },
+        });
+        gdriveTokenClient.requestAccessToken({ prompt: "consent" });
+      } catch (err) {
+        showToast("Lỗi kết nối Google Drive", err.message, "error");
+      }
+    }
+
+    async function fetchGdriveExcelFiles() {
+      if (!state.driveAccessToken) {
+        showToast("Chưa kết nối Drive", "Vui lòng kết nối Google Drive trước.", "warning");
+        return;
+      }
+      const listEl = document.getElementById("gdriveFileList");
+      listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Đang tải danh sách file từ Google Drive...</div>`;
+
+      try {
+        const q = encodeURIComponent("mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
+        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime desc&pageSize=30`;
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${state.driveAccessToken}` },
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: Không thể lấy danh sách file.`);
+        }
+        const data = await res.json();
+        state.driveFilesCache = Array.isArray(data.files) ? data.files : [];
+        renderGdriveFileList();
+      } catch (err) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-rose-400">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderGdriveFileList() {
+      const listEl = document.getElementById("gdriveFileList");
+      const kw = (document.getElementById("gdriveSearchInput").value || "").trim().toLowerCase();
+      const files = state.driveFilesCache.filter((f) => f.name.toLowerCase().includes(kw));
+
+      if (files.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Không tìm thấy file Excel (.xlsx) nào trên Drive</div>`;
+        return;
+      }
+
+      listEl.innerHTML = files
+        .map((f) => {
+          const mod = f.modifiedTime ? new Date(f.modifiedTime).toLocaleString("vi-VN") : "";
+          return `
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 hover:border-blue-500/40 transition">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">${escapeHtml(f.name)}</div>
+                <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(mod)}</div>
+              </div>
+              <button type="button" onclick="openFileFromGdrive('${escapeHtml(f.id)}', '${escapeHtml(f.name)}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">
+                Mở File
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function extractDriveFileId(input) {
+      const trimmed = (input || "").trim();
+      const matchUrl = /\/d\/([a-zA-Z0-9_-]+)/.exec(trimmed) || /[?&]id=([a-zA-Z0-9_-]+)/.exec(trimmed);
+      if (matchUrl) return matchUrl[1];
+      return trimmed;
+    }
+
+    async function openFileFromGdrive(fileId, knownName = "") {
+      if (!state.driveAccessToken) {
+        showToast("Chưa kết nối Drive", "Vui lòng kết nối Google Drive trước khi mở file.", "warning");
+        return;
+      }
+      try {
+        let fileName = knownName;
+        if (!fileName) {
+          const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name`, {
+            headers: { Authorization: `Bearer ${state.driveAccessToken}` },
+          });
+          if (!metaRes.ok) throw new Error("Không tìm thấy file hoặc không có quyền truy cập.");
+          const meta = await metaRes.json();
+          fileName = meta.name || "gdrive_report.xlsx";
+        }
+
+        const mediaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+          headers: { Authorization: `Bearer ${state.driveAccessToken}` },
+        });
+        if (!mediaRes.ok) throw new Error("Không thể tải nội dung file từ Google Drive.");
+
+        const buffer = await mediaRes.arrayBuffer();
+        state.driveFileId = fileId;
+        await loadWorkbookFromBuffer(buffer, fileName, null);
+        document.getElementById("fileStatusText").textContent = `Đang mở từ Google Drive: ${fileName}`;
+        document.getElementById("gdriveModal").classList.add("hidden");
+        updateGdriveActionButtons();
+      } catch (err) {
+        showToast("Lỗi mở file Google Drive", err.message, "error");
+      }
+    }
+
+    async function saveWorkbookToGdrive(asNew = false) {
+      if (!state.driveAccessToken || !state.zip) return;
+      try {
+        const blob = await buildUpdatedXlsxBlob();
+        if (!asNew && state.driveFileId) {
+          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(state.driveFileId)}?uploadType=media`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${state.driveAccessToken}`,
+              "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            },
+            body: blob,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: Không thể cập nhật file trên Drive.`);
+          setDirty(false);
+          showToast("Đã đồng bộ lên Google Drive", `Đã ghi đè cập nhật lên file "${state.fileName}" trên Drive.`, "success");
+        } else {
+          const outName = state.fileName ? state.fileName.replace(/\.xlsx$/i, "_UPDATED.xlsx") : "BaoCao_Updated.xlsx";
+          const metadata = { name: outName, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+          const form = new FormData();
+          form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+          form.append("file", blob);
+
+          const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${state.driveAccessToken}` },
+            body: form,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: Không thể tạo file mới trên Drive.`);
+          const created = await res.json();
+          state.driveFileId = created.id;
+          state.fileName = outName;
+          setDirty(false);
+          updateGdriveActionButtons();
+          fetchGdriveExcelFiles();
+          showToast("Đã lưu file mới lên Drive", `Đã lưu "${outName}" lên Google Drive của bạn.`, "success");
+        }
+      } catch (err) {
+        showToast("Lỗi lưu lên Google Drive", err.message, "error");
+      }
+    }
+
+    window.openFileFromGdrive = openFileFromGdrive;
+
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("btnOpenFile").addEventListener("click", openFileWithPicker);
-      document.getElementById("btnEmptyOpen").addEventListener("click", openFileWithPicker);
+      document.getElementById("btnOpenFile").addEventListener("click", () => {
+        state.driveFileId = null;
+        openFileWithPicker();
+      });
+      document.getElementById("btnEmptyOpen").addEventListener("click", () => {
+        state.driveFileId = null;
+        openFileWithPicker();
+      });
+
+      const openGdriveModalFn = () => {
+        document.getElementById("gdriveClientId").value = loadSavedGdriveClientId();
+        updateGdriveActionButtons();
+        document.getElementById("gdriveModal").classList.remove("hidden");
+      };
+      document.getElementById("btnOpenGdrive").addEventListener("click", openGdriveModalFn);
+      document.getElementById("btnEmptyGdrive").addEventListener("click", openGdriveModalFn);
+      document.getElementById("btnCloseGdriveModal").addEventListener("click", () => {
+        document.getElementById("gdriveModal").classList.add("hidden");
+      });
+      document.getElementById("btnGdriveConnect").addEventListener("click", connectGoogleDrive);
+      document.getElementById("btnGdriveDisconnect").addEventListener("click", () => {
+        state.driveAccessToken = null;
+        state.driveFileId = null;
+        state.driveFilesCache = [];
+        setGdriveConnectedUI(false);
+        document.getElementById("gdriveFileList").innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Đã ngắt kết nối Google Drive</div>`;
+      });
+      document.getElementById("btnGdriveRefreshList").addEventListener("click", fetchGdriveExcelFiles);
+      document.getElementById("gdriveSearchInput").addEventListener("input", renderGdriveFileList);
+      document.getElementById("btnGdriveOpenById").addEventListener("click", () => {
+        const fid = extractDriveFileId(document.getElementById("gdriveDirectInput").value);
+        if (!fid) {
+          showToast("Thiếu File ID", "Vui lòng dán link Google Drive hoặc File ID.", "warning");
+          return;
+        }
+        openFileFromGdrive(fid);
+      });
+      document.getElementById("btnGdriveSaveOverwrite").addEventListener("click", () => saveWorkbookToGdrive(false));
+      document.getElementById("btnGdriveSaveAsNew").addEventListener("click", () => saveWorkbookToGdrive(true));
 
       document.getElementById("fallbackFileInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
