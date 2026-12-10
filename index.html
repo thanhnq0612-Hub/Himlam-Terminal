@@ -54,6 +54,18 @@
       font-variant-numeric: tabular-nums;
     }
   </style>
+  <style id="cpTableZoomStyle">
+    #cpSummaryTable {
+      font-size: 12px;
+    }
+    #cpSummaryTable th,
+    #cpSummaryTable td {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+  </style>
   <style id="tdTableZoomStyle">
     #tanDaTable {
       font-size: 12px;
@@ -453,7 +465,7 @@
             <span>Tổng Thu Tháng</span>
           </div>
           <div id="kpiCpTongThu" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
-          <div id="kpiCpThuSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (I38): 0 | CK (J38): 0</div>
+          <div id="kpiCpThuSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM: 0 | CK: 0</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -461,12 +473,12 @@
             <span>Tổng Chi Bảng Ngày</span>
           </div>
           <div id="kpiCpTongChi" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
-          <div id="kpiCpChiSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (K38): 0 | CK (R38): 0</div>
+          <div id="kpiCpChiSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi TM: 0 | Chi CK: 0</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Tổng Chi Tiết PK (C60)</span>
+            <span>Tổng Chi Tiết PK</span>
             <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">Dòng 61+</span>
           </div>
           <div id="kpiCpChiTietPk" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
@@ -511,15 +523,15 @@
               <div>
                 <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Phân bổ lên cột bảng ngày</label>
                 <select id="expTargetCol" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="M">Cột M — CHI KHÁC (Tiền mặt)</option>
-                  <option value="L">Cột L — TIỀN CƠM (Tiền mặt)</option>
-                  <option value="R">Cột R — CHI CHUYỂN KHOẢN</option>
+                  <option value="M">CHI KHÁC (Tiền mặt)</option>
+                  <option value="L">TIỀN CƠM (Tiền mặt)</option>
+                  <option value="R">CHI CHUYỂN KHOẢN</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nội dung khoản chi (Cột B — Dòng 61+)</label>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nội dung khoản chi</label>
               <input type="text" id="expDesc" required placeholder="VD: TIỀN GIẶT ỦI, MUA VẬT TƯ Y TẾ..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
@@ -534,7 +546,7 @@
               </button>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              * Khi lưu, hệ thống tự động ghi vào danh sách chi tiết phía dưới (từ dòng 61 trở đi), đồng thời cộng dồn số tiền vào cột tương ứng (L/M/R) của ngày được chọn và tính lại <strong>TỔNG CHI (K)</strong>, <strong>CÒN LẠI (T)</strong>.
+              * Khi lưu, hệ thống tự động ghi vào danh sách chi tiết phía dưới, đồng thời cộng dồn số tiền vào mục tương ứng của ngày được chọn và tính lại <strong>TỔNG CHI</strong>, <strong>CÒN LẠI</strong>.
             </p>
           </form>
 
@@ -551,41 +563,41 @@
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Đức Hòa (Cột D)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Đức Hòa</label>
                   <input type="text" id="inDucHoa" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">X Quang (Cột E)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">X Quang</label>
                   <input type="text" id="inXQuang" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Đo Loãng Xương (F)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Đo Loãng Xương</label>
                   <input type="text" id="inDoLoangXuong" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Siêu Âm (Cột G)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Siêu Âm</label>
                   <input type="text" id="inSieuAm" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div class="col-span-2 sm:col-span-2">
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Tiêm (Cột H)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Tiêm</label>
                   <input type="text" id="inTiem" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Chuyển khoản (Cột J)</label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Chuyển khoản</label>
                   <input type="text" id="inCk" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
                   <label class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
-                    <span>Tiền mặt (Cột I)</span>
+                    <span>Tiền mặt</span>
                     <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Tự động</span>
                   </label>
                   <input type="text" id="inTm" readonly tabindex="-1" title="Tự động tính" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
                 </div>
               </div>
               <div>
-                <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Thu thêm khác (Cột U)</label>
+                <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Thu thêm khác</label>
                 <input type="text" id="inThuThem" inputmode="numeric" placeholder="0" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
             </div>
@@ -594,37 +606,37 @@
               <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">2. Chi Phát Sinh &amp; Bàn Giao Quỹ</div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi dược (Cột N)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi dược</label>
                   <input type="text" id="inChiDuoc" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nợ gói (Cột O)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nợ gói</label>
                   <input type="text" id="inNoGoi" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nộp ngân hàng (Cột P)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nộp ngân hàng</label>
                   <input type="text" id="inNopNh" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi sếp (Cột Q)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi sếp</label>
                   <input type="text" id="inChiSep" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi chuyển khoản (Cột R)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi chuyển khoản</label>
                   <input type="text" id="inChiCk" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Tiền thuốc (Cột S)</label>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Tiền thuốc</label>
                   <input type="text" id="inTienThuoc" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-700">
                 <div>
-                  <label class="block text-[11px] text-slate-500 mb-1">Tiền cơm (Cột L)</label>
+                  <label class="block text-[11px] text-slate-500 mb-1">Tiền cơm</label>
                   <input type="text" id="inTienCom" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-[11px] text-slate-500 mb-1">Chi khác (Cột M)</label>
+                  <label class="block text-[11px] text-slate-500 mb-1">Chi khác</label>
                   <input type="text" id="inChiKhac" inputmode="numeric" class="money-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
               </div>
@@ -663,8 +675,8 @@
                   <tr>
                     <th class="py-2.5 px-3">Dòng</th>
                     <th class="py-2.5 px-3">Ngày</th>
-                    <th class="py-2.5 px-3">Nội dung chi (Cột B)</th>
-                    <th class="py-2.5 px-3 text-right">Số tiền (Cột C)</th>
+                    <th class="py-2.5 px-3">Nội dung chi</th>
+                    <th class="py-2.5 px-3 text-right">Số tiền</th>
                     <th class="py-2.5 px-3 text-center">Thao tác</th>
                   </tr>
                 </thead>
@@ -673,33 +685,57 @@
             </div>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div id="cpTableCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all duration-200">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                <h3 class="font-bold text-sm">Bảng Tổng Hợp Thu Chi Theo Ngày (Dòng 7–37)</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào một dòng ngày để nạp nhanh vào biểu mẫu bên trái</p>
+                <h3 class="font-bold text-sm">Bảng Tổng Hợp Thu Chi Theo Ngày</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào một dòng ngày để nạp nhanh vào biểu mẫu • Dùng nút thu nhỏ / phóng to để điều chỉnh góc nhìn</p>
               </div>
-              <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                <input type="checkbox" id="chkOnlyActiveDays" class="rounded text-emerald-600 focus:ring-emerald-500" />
-                <span>Chỉ hiện ngày có phát sinh</span>
-              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs" title="Phóng to / Thu nhỏ cỡ chữ bảng">
+                  <button type="button" id="btnCpZoomOut" title="Thu nhỏ bảng (A-)" class="px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                    A-
+                  </button>
+                  <button type="button" id="btnCpZoomReset" title="Đặt lại tỷ lệ mặc định 100%" class="px-2 py-1 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+                    100%
+                  </button>
+                  <button type="button" id="btnCpZoomIn" title="Phóng to bảng (A+)" class="px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                    A+
+                  </button>
+                </div>
+
+                <button type="button" id="btnCpExpandTable" title="Phóng to / Thu nhỏ khung bảng toàn màn hình" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition cursor-pointer">
+                  <svg id="iconCpExpand" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                  </svg>
+                  <svg id="iconCpCollapse" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4m7-5l5 5m0 0v-4m0 4h-4"></path>
+                  </svg>
+                  <span id="lblCpExpand">Phóng to bảng</span>
+                </button>
+
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none pl-1">
+                  <input type="checkbox" id="chkOnlyActiveDays" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                  <span>Chỉ hiện ngày có phát sinh</span>
+                </label>
+              </div>
             </div>
-            <div class="max-h-[380px] overflow-auto">
-              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+            <div id="cpTableScrollWrap" class="max-h-[380px] overflow-auto">
+              <table id="cpSummaryTable" class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
                   <tr>
-                    <th class="py-2.5 px-3">Ngày</th>
-                    <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">TỔNG THU (C)</th>
-                    <th class="py-2.5 px-3 text-right text-purple-600 dark:text-purple-400">ĐỨC HÒA (D)</th>
-                    <th class="py-2.5 px-3 text-right text-sky-600 dark:text-sky-400">X QUANG (E)</th>
-                    <th class="py-2.5 px-3 text-right text-indigo-600 dark:text-indigo-400">ĐO LX (F)</th>
-                    <th class="py-2.5 px-3 text-right text-cyan-600 dark:text-cyan-400">SIÊU ÂM (G)</th>
-                    <th class="py-2.5 px-3 text-right text-teal-600 dark:text-teal-400">TIÊM (H)</th>
-                    <th class="py-2.5 px-3 text-right">TM (I)</th>
-                    <th class="py-2.5 px-3 text-right">CK (J)</th>
-                    <th class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">TỔNG CHI (K)</th>
-                    <th class="py-2.5 px-3 text-right">CHI CK (R)</th>
-                    <th class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400">CÒN LẠI (T)</th>
+                    <th class="sticky left-0 z-20 bg-slate-100 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">Ngày</th>
+                    <th class="text-right text-emerald-600 dark:text-emerald-400">TỔNG THU</th>
+                    <th class="text-right text-purple-600 dark:text-purple-400">ĐỨC HÒA</th>
+                    <th class="text-right text-sky-600 dark:text-sky-400">X QUANG</th>
+                    <th class="text-right text-indigo-600 dark:text-indigo-400">ĐO LX</th>
+                    <th class="text-right text-cyan-600 dark:text-cyan-400">SIÊU ÂM</th>
+                    <th class="text-right text-teal-600 dark:text-teal-400">TIÊM</th>
+                    <th class="text-right">TM</th>
+                    <th class="text-right">CK</th>
+                    <th class="text-right text-rose-600 dark:text-rose-400">TỔNG CHI</th>
+                    <th class="text-right">CHI CK</th>
+                    <th class="text-right text-amber-600 dark:text-amber-400">CÒN LẠI</th>
                   </tr>
                 </thead>
                 <tbody id="dailySummaryBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
@@ -720,7 +756,7 @@
             <span>Tổng DV Khám</span>
           </div>
           <div id="kpiBkDvKham" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
-          <div id="kpiBkSubXray" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">X-Quang (D36): 0 | Siêu âm (E36): 0</div>
+          <div id="kpiBkSubXray" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">X-Quang: 0 | Siêu âm: 0</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -728,16 +764,16 @@
             <span>Tổng Biên Lai</span>
           </div>
           <div id="kpiBkTongBienLai" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đồng bộ tự động với ô B41</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Đồng bộ tự động</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>BN Thanh Toán (G36+H36)</span>
+            <span>BN Thanh Toán</span>
             <span class="font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-500">TM + CK</span>
           </div>
           <div id="kpiBkBnThanhToan" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-purple-600 dark:text-purple-400">0 ₫</div>
-          <div id="kpiBkSubPay" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM (G36): 0 | CK (H36): 0</div>
+          <div id="kpiBkSubPay" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">TM: 0 | CK: 0</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -745,7 +781,7 @@
             <span>Thực Nhận / Nộp TM</span>
           </div>
           <div id="kpiBkThucNhan" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
-          <div id="kpiBkSubChi" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi (I36+J36): 0 | Nộp TM (L36): 0</div>
+          <div id="kpiBkSubChi" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi: 0 | Nộp TM: 0</div>
         </div>
       </div>
 
@@ -769,30 +805,30 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán TM (Cột G)</label>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán TM</label>
                 <input type="text" id="bkInPayTm" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán CK (Cột H)</label>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Thanh toán CK</label>
                 <input type="text" id="bkInPayCk" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 1 (Cột I)</label>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 1</label>
                 <input type="text" id="bkInChi1" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 2 (Cột J)</label>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Chi 2</label>
                 <input type="text" id="bkInChi2" inputmode="numeric" class="bk-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
               <div>
                 <label class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Nộp TM (Cột L)</span>
+                  <span>Nộp TM</span>
                   <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Tự động</span>
                 </label>
                 <input type="text" id="bkInNopTm" readonly tabindex="-1" title="Tự động tính" class="w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 dark:bg-slate-950/80 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 text-sm font-mono font-bold cursor-not-allowed focus:outline-none" />
               </div>
               <div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ghi chú (Cột N)</label>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ghi chú</label>
                 <input type="text" id="bkInNote" placeholder="Ghi chú..." class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
             </div>
@@ -830,12 +866,12 @@
               <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
                 <tr>
                   <th class="py-2.5 px-3">Ngày</th>
-                  <th class="py-2.5 px-3 text-right text-blue-600 dark:text-blue-400">Biên Lai (F)</th>
-                  <th class="py-2.5 px-3 text-right">Thu TM (G)</th>
-                  <th class="py-2.5 px-3 text-right">Thu CK (H)</th>
-                  <th class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">Chi TM (I+J)</th>
-                  <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Nộp TM (L)</th>
-                  <th class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400">Thực Nhận (K)</th>
+                  <th class="py-2.5 px-3 text-right text-blue-600 dark:text-blue-400">Biên Lai</th>
+                  <th class="py-2.5 px-3 text-right">Thu TM</th>
+                  <th class="py-2.5 px-3 text-right">Thu CK</th>
+                  <th class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">Chi TM</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Nộp TM</th>
+                  <th class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400">Thực Nhận</th>
                 </tr>
               </thead>
               <tbody id="bsKhanhTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
@@ -873,7 +909,7 @@
         <div class="space-y-1">
           <div class="text-sm font-bold text-teal-600 dark:text-teal-300">File Excel hiện tại chưa có sheet "TIỀN KHÁM"</div>
           <p class="text-xs text-slate-600 dark:text-slate-300">
-            Bạn có thể khởi tạo ngay sheet <strong>TIỀN KHÁM</strong> (đầy đủ cột C→Q và các công thức tự động cho Tản Đà Quận 5) trực tiếp vào tệp Excel đang mở.
+            Bạn có thể khởi tạo ngay sheet <strong>TIỀN KHÁM</strong> (đầy đủ các mục và công thức tự động cho Tản Đà Quận 5) trực tiếp vào tệp Excel đang mở.
           </p>
         </div>
         <button type="button" id="btnCreateTienKhamSheet" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-teal-600/20 transition cursor-pointer">
@@ -890,7 +926,7 @@
               <span>Tổng Doanh Thu</span>
             </div>
             <div id="kpiTdTongK" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
-            <div id="kpiTdSubRevenue" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">BS (C→F): 0 | DV &amp; Thuốc (G→J): 0</div>
+            <div id="kpiTdSubRevenue" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">BS: 0 | DV &amp; Thuốc: 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -898,7 +934,7 @@
               <span>Nhận &amp; Nhận CK</span>
             </div>
             <div id="kpiTdTongL" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
-            <div id="kpiTdSubLM" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nhận (L): 0 | Nhận CK (M): 0</div>
+            <div id="kpiTdSubLM" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nhận: 0 | Nhận CK: 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -906,7 +942,7 @@
               <span>Chi Tiền Mặt &amp; Chi CK</span>
             </div>
             <div id="kpiTdTongNO" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
-            <div id="kpiTdSubNO" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi Tiền Mặt (N): 0 | Chi CK (O): 0</div>
+            <div id="kpiTdSubNO" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi Tiền Mặt: 0 | Chi CK: 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -914,7 +950,7 @@
               <span>Thực Nhận Ròng</span>
             </div>
             <div id="kpiTdTongPQ" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
-            <div id="kpiTdSubPQ" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Thực Nhận TM (P): 0 | Nộp CK (Q): 0</div>
+            <div id="kpiTdSubPQ" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Thực Nhận TM: 0 | Nộp CK: 0</div>
           </div>
         </div>
 
@@ -946,27 +982,26 @@
             <!-- NHÓM 1: TIỀN KHÁM CÁC BÁC SĨ (CỘT C -> F) -->
             <div class="p-3.5 rounded-xl bg-teal-500/5 border border-teal-500/20 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider">1. Tiền Khám Bác Sĩ (Cột C → F)</span>
-                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột K</span>
+                <span class="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider">1. Tiền Khám Bác Sĩ</span>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-sky-600 dark:text-sky-300 mb-1">BS Khanh <span class="font-mono text-[10px] opacity-75">(Cột C)</span></label>
+                  <label class="block text-xs font-medium text-sky-600 dark:text-sky-300 mb-1">BS Khanh</label>
                   <input type="text" id="tdInBsKhanh" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-sky-500/40 bg-sky-500/5 px-3 py-1.5 text-sm font-mono font-semibold text-sky-700 dark:text-sky-200 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-amber-600 dark:text-amber-300 mb-1">BS Chương <span class="font-mono text-[10px] opacity-75">(Cột D)</span></label>
+                  <label class="block text-xs font-medium text-amber-600 dark:text-amber-300 mb-1">BS Chương</label>
                   <input type="text" id="tdInBsChuong" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-sm font-mono font-semibold text-amber-700 dark:text-amber-200 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
                 </div>
                 <div>
                   <label class="flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-300 mb-1">
-                    <span>BS An <span class="font-mono text-[10px] opacity-75">(Cột E)</span></span>
+                    <span>BS An</span>
                     <span id="tdBsAnVisits" class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">0 ca</span>
                   </label>
                   <input type="text" id="tdInBsAn" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-emerald-500/40 bg-emerald-500/5 px-3 py-1.5 text-sm font-mono font-semibold text-emerald-700 dark:text-emerald-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-fuchsia-600 dark:text-fuchsia-300 mb-1">Bác Sĩ Hải <span class="font-mono text-[10px] opacity-75">(Cột F)</span></label>
+                  <label class="block text-xs font-medium text-fuchsia-600 dark:text-fuchsia-300 mb-1">Bác Sĩ Hải</label>
                   <input type="text" id="tdInBsHai" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/5 px-3 py-1.5 text-sm font-mono font-semibold text-fuchsia-700 dark:text-fuchsia-200 focus:ring-2 focus:ring-fuchsia-500 focus:outline-none" />
                 </div>
               </div>
@@ -975,24 +1010,23 @@
             <!-- NHÓM 2: DỊCH VỤ & THUỐC (CỘT G -> J) -->
             <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">2. Dịch Vụ Chuyên Môn &amp; Thuốc (Cột G → J)</span>
-                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột K</span>
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">2. Dịch Vụ Chuyên Môn &amp; Thuốc</span>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Tập VLTL <span class="font-mono text-[10px] text-slate-400">(Cột G)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Tập VLTL</label>
                   <input type="text" id="tdInVltl" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Thay Băng - Cắt Chỉ <span class="font-mono text-[10px] text-slate-400">(Cột H)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Thay Băng - Cắt Chỉ</label>
                   <input type="text" id="tdInThayBang" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Công chích - Truyền <span class="font-mono text-[10px] text-slate-400">(Cột I)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Công chích - Truyền</label>
                   <input type="text" id="tdInChichTruyen" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Thuốc <span class="font-mono text-[10px] text-slate-400">(Cột J)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Thuốc</label>
                   <input type="text" id="tdInThuoc" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
               </div>
@@ -1000,14 +1034,14 @@
 
             <!-- NHÓM 3: CHUYỂN KHOẢN (M) & CHI / KHẤU TRỪ CK (O) -->
             <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
-              <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">3. Đối Trừ Thanh Toán &amp; Chi CK (Cột M &amp; O)</div>
+              <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">3. Đối Trừ Thanh Toán &amp; Chi CK</div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhận CK <span class="font-mono text-[10px] text-blue-500">(Cột M)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhận CK</label>
                   <input type="text" id="tdInColM" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Chi CK / Giảm trừ <span class="font-mono text-[10px] text-rose-500">(Cột O)</span></label>
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Chi CK / Giảm trừ</label>
                   <input type="text" id="tdInColO" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-rose-500 focus:outline-none" />
                 </div>
               </div>
@@ -1020,23 +1054,23 @@
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400">Tổng Cộng (K)</div>
+                  <div class="text-[10px] text-slate-400">Tổng Cộng</div>
                   <div id="tdPrevK" class="font-bold font-mono text-emerald-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400">Nhận (L)</div>
+                  <div class="text-[10px] text-slate-400">Nhận</div>
                   <div id="tdPrevL" class="font-bold font-mono text-blue-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400">Chi Tiền Mặt (N)</div>
+                  <div class="text-[10px] text-slate-400">Chi Tiền Mặt</div>
                   <div id="tdPrevN" class="font-bold font-mono text-rose-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400">Thực Nhận TM (P)</div>
+                  <div class="text-[10px] text-slate-400">Thực Nhận TM</div>
                   <div id="tdPrevP" class="font-bold font-mono text-amber-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70 sm:col-span-2">
-                  <div class="text-[10px] text-slate-400">Nộp CK (Q)</div>
+                  <div class="text-[10px] text-slate-400">Nộp CK</div>
                   <div id="tdPrevQ" class="font-bold font-mono text-purple-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
               </div>
@@ -1052,7 +1086,7 @@
             <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <h3 class="font-bold text-sm">Bảng Chi Tiết Tiền Khám Theo Ngày — Tản Đà Quận 5</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào dòng ngày để sửa • Dùng nút thu nhỏ / phóng to để điều chỉnh góc nhìn cột C → Q</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào dòng ngày để sửa • Dùng nút thu nhỏ / phóng to để điều chỉnh góc nhìn bảng</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <!-- BỘ ĐIỀU KHIỂN PHÓNG TO / THU NHỎ TỶ LỆ BẢNG -->
@@ -1089,22 +1123,22 @@
               <table id="tanDaTable" class="w-full text-left border-collapse text-xs whitespace-nowrap">
                 <thead class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
                   <tr>
-                    <th class="sticky left-0 z-20 bg-slate-100 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">Ngày (B)</th>
-                    <th class="text-right text-sky-700 dark:text-sky-300 bg-sky-500/15 border-b-2 border-sky-500/50">BS Khanh (C)</th>
-                    <th class="text-right text-amber-700 dark:text-amber-300 bg-amber-500/15 border-b-2 border-amber-500/50">BS Chương (D)</th>
-                    <th class="text-right text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-b-2 border-emerald-500/50">BS An (E)</th>
-                    <th class="text-right text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-500/15 border-b-2 border-fuchsia-500/50">BS Hải (F)</th>
-                    <th class="text-right">VLTL (G)</th>
-                    <th class="text-right">Thay Băng (H)</th>
-                    <th class="text-right">Chích Truyền (I)</th>
-                    <th class="text-right">Thuốc (J)</th>
-                    <th class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">Tổng (K)</th>
-                    <th class="text-right text-blue-600 dark:text-blue-400 bg-blue-500/5">Nhận (L)</th>
-                    <th class="text-right">Nhận CK (M)</th>
-                    <th class="text-right text-rose-600 dark:text-rose-400 bg-rose-500/5">Chi Tiền Mặt (N)</th>
-                    <th class="text-right">Chi CK (O)</th>
-                    <th class="text-right text-amber-600 dark:text-amber-400 bg-amber-500/5">Thực Nhận TM (P)</th>
-                    <th class="text-right text-purple-600 dark:text-purple-400 bg-purple-500/5">Nộp CK (Q)</th>
+                    <th class="sticky left-0 z-20 bg-slate-100 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">Ngày</th>
+                    <th class="text-right text-sky-700 dark:text-sky-300 bg-sky-500/15 border-b-2 border-sky-500/50">BS Khanh</th>
+                    <th class="text-right text-amber-700 dark:text-amber-300 bg-amber-500/15 border-b-2 border-amber-500/50">BS Chương</th>
+                    <th class="text-right text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-b-2 border-emerald-500/50">BS An</th>
+                    <th class="text-right text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-500/15 border-b-2 border-fuchsia-500/50">BS Hải</th>
+                    <th class="text-right">VLTL</th>
+                    <th class="text-right">Thay Băng</th>
+                    <th class="text-right">Chích Truyền</th>
+                    <th class="text-right">Thuốc</th>
+                    <th class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">Tổng</th>
+                    <th class="text-right text-blue-600 dark:text-blue-400 bg-blue-500/5">Nhận</th>
+                    <th class="text-right">Nhận CK</th>
+                    <th class="text-right text-rose-600 dark:text-rose-400 bg-rose-500/5">Chi Tiền Mặt</th>
+                    <th class="text-right">Chi CK</th>
+                    <th class="text-right text-amber-600 dark:text-amber-400 bg-amber-500/5">Thực Nhận TM</th>
+                    <th class="text-right text-purple-600 dark:text-purple-400 bg-purple-500/5">Nộp CK</th>
                   </tr>
                 </thead>
                 <tbody id="tanDaTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
@@ -1147,6 +1181,8 @@
       driveFileId: null,
       driveAccessToken: null,
       driveFilesCache: [],
+      cpZoomPercent: 100,
+      cpTableExpanded: false,
       tdZoomPercent: 100,
       tdTableExpanded: false,
 
@@ -2513,7 +2549,7 @@
 
       showToast(
         `Đã cập nhật ngày ${day.dateLabel}`,
-        `TỔNG THU (C${rowNum}) = ${formatVND(day.C)} | TM (I${rowNum}) = ${formatVND(day.I)}.`,
+        `TỔNG THU = ${formatVND(day.C)} | TM = ${formatVND(day.I)}.`,
         "success"
       );
     }
@@ -2617,7 +2653,7 @@
 
       showToast(
         "Đã ghi nhận khoản chi",
-        `Đã lưu "${desc}" (${formatVND(amount)}) và cộng dồn lên cột ${targetCol}${dayObj.row}.`,
+        `Đã lưu "${desc}" (${formatVND(amount)}) và cộng dồn vào bảng ngày.`,
         "success"
       );
     }
@@ -2777,7 +2813,7 @@
 
       showToast(
         `Đã cập nhật BS KHANH — ${day.dateLabel}`,
-        `Nộp TM (L${rowNum}) = ${formatVND(day.L)} | Tổng biên lai (F${rowNum}) = ${formatVND(day.F)}.`,
+        `Nộp TM = ${formatVND(day.L)} | Tổng biên lai = ${formatVND(day.F)}.`,
         "success"
       );
     }
@@ -2888,7 +2924,7 @@
 
       showToast(
         `Đã lưu Tản Đà Q5 — ${day.dateLabel}`,
-        `Tổng (K${rowNum}) = ${formatVND(day.K)} | L = ${formatVND(day.L)} | P = ${formatVND(day.P)} | Q = ${formatVND(day.Q)}.`,
+        `Tổng = ${formatVND(day.K)} | Nhận = ${formatVND(day.L)} | Thực nhận TM = ${formatVND(day.P)} | Nộp CK = ${formatVND(day.Q)}.`,
         "success"
       );
     }
@@ -2899,6 +2935,56 @@
       if (newIdx >= 0 && newIdx < sel.options.length) {
         sel.selectedIndex = newIdx;
         loadDayIntoTdForm(sel.value);
+      }
+    }
+
+    // Điều khiển Phóng to / Thu nhỏ Bảng Tổng Hợp Thu Chi Theo Ngày
+    function setCpTableZoom(percent) {
+      const clamped = Math.max(70, Math.min(150, percent));
+      state.cpZoomPercent = clamped;
+      const scale = clamped / 100;
+      const fontSizePx = (12 * scale).toFixed(2);
+      const padY = (0.5 * scale).toFixed(3);
+      const padX = (0.75 * scale).toFixed(3);
+
+      const styleEl = document.getElementById("cpTableZoomStyle");
+      if (styleEl) {
+        styleEl.textContent = `
+          #cpSummaryTable { font-size: ${fontSizePx}px; }
+          #cpSummaryTable th, #cpSummaryTable td { padding: ${padY}rem ${padX}rem; }
+        `;
+      }
+      const btnReset = document.getElementById("btnCpZoomReset");
+      if (btnReset) btnReset.textContent = `${clamped}%`;
+    }
+
+    function toggleCpTableExpand(forceState = null) {
+      const nextState = typeof forceState === "boolean" ? forceState : !state.cpTableExpanded;
+      state.cpTableExpanded = nextState;
+
+      const card = document.getElementById("cpTableCard");
+      const scrollWrap = document.getElementById("cpTableScrollWrap");
+      const backdrop = document.getElementById("tdExpandBackdrop");
+      const iconExpand = document.getElementById("iconCpExpand");
+      const iconCollapse = document.getElementById("iconCpCollapse");
+      const lbl = document.getElementById("lblCpExpand");
+
+      if (nextState) {
+        backdrop.classList.remove("hidden");
+        card.classList.add("fixed", "inset-3", "sm:inset-5", "z-50", "flex", "flex-col", "shadow-2xl", "border-emerald-500/40");
+        scrollWrap.classList.remove("max-h-[380px]");
+        scrollWrap.classList.add("flex-1", "max-h-none");
+        iconExpand.classList.add("hidden");
+        iconCollapse.classList.remove("hidden");
+        lbl.textContent = "Thu nhỏ bảng";
+      } else {
+        backdrop.classList.add("hidden");
+        card.classList.remove("fixed", "inset-3", "sm:inset-5", "z-50", "flex", "flex-col", "shadow-2xl", "border-emerald-500/40");
+        scrollWrap.classList.add("max-h-[380px]");
+        scrollWrap.classList.remove("flex-1", "max-h-none");
+        iconExpand.classList.remove("hidden");
+        iconCollapse.classList.add("hidden");
+        lbl.textContent = "Phóng to bảng";
       }
     }
 
@@ -2980,10 +3066,10 @@
       const lech = tongChiNgay - tongChiTietPk;
 
       document.getElementById("kpiCpTongThu").textContent = formatVND(sumC);
-      document.getElementById("kpiCpThuSub").textContent = `TM (I38): ${formatNumber(sumI)} | CK (J38): ${formatNumber(sumJ)}`;
+      document.getElementById("kpiCpThuSub").textContent = `TM: ${formatNumber(sumI)} | CK: ${formatNumber(sumJ)}`;
 
       document.getElementById("kpiCpTongChi").textContent = formatVND(tongChiNgay);
-      document.getElementById("kpiCpChiSub").textContent = `Chi TM (K38): ${formatNumber(sumK)} | Chi CK (R38): ${formatNumber(sumR)}`;
+      document.getElementById("kpiCpChiSub").textContent = `Chi TM: ${formatNumber(sumK)} | Chi CK: ${formatNumber(sumR)}`;
 
       document.getElementById("kpiCpChiTietPk").textContent = formatVND(tongChiTietPk);
       document.getElementById("kpiCpChiTietCount").textContent = `${state.chiPhiDetails.length} khoản chi đã liệt kê`;
@@ -2993,7 +3079,7 @@
       lechEl.textContent = formatVND(lech);
       if (lech === 0) {
         lechEl.className = "text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-500";
-        lechSub.textContent = "✓ Đã khớp 100% giữa bảng ngày (C39) và chi tiết PK (C60)";
+        lechSub.textContent = "✓ Đã khớp 100% giữa bảng ngày và chi tiết PK";
       } else {
         lechEl.className = "text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-500";
         lechSub.textContent = lech > 0 ? "Bảng ngày lớn hơn chi tiết PK" : "Chi tiết PK lớn hơn bảng ngày";
@@ -3036,18 +3122,18 @@
         .map(
           (d) => `
         <tr onclick="selectDailyRow(${d.row})" class="hover:bg-emerald-500/5 cursor-pointer transition">
-          <td class="py-2 px-3 font-semibold text-slate-700 dark:text-slate-200">${d.dateLabel}</td>
-          <td class="py-2 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${formatNumber(d.C)}</td>
-          <td class="py-2 px-3 text-right text-purple-600 dark:text-purple-400">${formatNumber(d.D)}</td>
-          <td class="py-2 px-3 text-right text-sky-600 dark:text-sky-400">${formatNumber(d.E)}</td>
-          <td class="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">${formatNumber(d.F)}</td>
-          <td class="py-2 px-3 text-right text-cyan-600 dark:text-cyan-400">${formatNumber(d.G)}</td>
-          <td class="py-2 px-3 text-right text-teal-600 dark:text-teal-400">${formatNumber(d.H)}</td>
-          <td class="py-2 px-3 text-right font-semibold ${d.I < 0 ? "text-rose-500" : "text-slate-600 dark:text-slate-300"}">${formatNumber(d.I)}</td>
-          <td class="py-2 px-3 text-right text-slate-600 dark:text-slate-300">${formatNumber(d.J)}</td>
-          <td class="py-2 px-3 text-right font-semibold text-rose-600 dark:text-rose-400">${formatNumber(d.K)}</td>
-          <td class="py-2 px-3 text-right text-slate-500">${formatNumber(d.R)}</td>
-          <td class="py-2 px-3 text-right font-semibold ${d.T < 0 ? "text-rose-500" : "text-amber-600 dark:text-amber-400"}">${formatNumber(d.T)}</td>
+          <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 font-semibold text-slate-700 dark:text-slate-200">${d.dateLabel}</td>
+          <td class="text-right font-bold text-emerald-600 dark:text-emerald-400">${formatNumber(d.C)}</td>
+          <td class="text-right text-purple-600 dark:text-purple-400">${formatNumber(d.D)}</td>
+          <td class="text-right text-sky-600 dark:text-sky-400">${formatNumber(d.E)}</td>
+          <td class="text-right text-indigo-600 dark:text-indigo-400">${formatNumber(d.F)}</td>
+          <td class="text-right text-cyan-600 dark:text-cyan-400">${formatNumber(d.G)}</td>
+          <td class="text-right text-teal-600 dark:text-teal-400">${formatNumber(d.H)}</td>
+          <td class="text-right font-semibold ${d.I < 0 ? "text-rose-500" : "text-slate-600 dark:text-slate-300"}">${formatNumber(d.I)}</td>
+          <td class="text-right text-slate-600 dark:text-slate-300">${formatNumber(d.J)}</td>
+          <td class="text-right font-semibold text-rose-600 dark:text-rose-400">${formatNumber(d.K)}</td>
+          <td class="text-right text-slate-500">${formatNumber(d.R)}</td>
+          <td class="text-right font-semibold ${d.T < 0 ? "text-rose-500" : "text-amber-600 dark:text-amber-400"}">${formatNumber(d.T)}</td>
         </tr>
       `
         )
@@ -3070,12 +3156,12 @@
       });
 
       document.getElementById("kpiBkDvKham").textContent = formatVND(sumC);
-      document.getElementById("kpiBkSubXray").textContent = `X-Quang (D36): ${formatNumber(sumD)} | Siêu âm (E36): ${formatNumber(sumE)}`;
+      document.getElementById("kpiBkSubXray").textContent = `X-Quang: ${formatNumber(sumD)} | Siêu âm: ${formatNumber(sumE)}`;
       document.getElementById("kpiBkTongBienLai").textContent = formatVND(sumF);
       document.getElementById("kpiBkBnThanhToan").textContent = formatVND(sumG + sumH);
-      document.getElementById("kpiBkSubPay").textContent = `TM (G36): ${formatNumber(sumG)} | CK (H36): ${formatNumber(sumH)}`;
+      document.getElementById("kpiBkSubPay").textContent = `TM: ${formatNumber(sumG)} | CK: ${formatNumber(sumH)}`;
       document.getElementById("kpiBkThucNhan").textContent = formatVND(sumK);
-      document.getElementById("kpiBkSubChi").textContent = `Chi (I36+J36): ${formatNumber(sumI + sumJ)} | Nộp TM (L36): ${formatNumber(sumL)}`;
+      document.getElementById("kpiBkSubChi").textContent = `Chi: ${formatNumber(sumI + sumJ)} | Nộp TM: ${formatNumber(sumL)}`;
 
       const onlyActive = document.getElementById("chkBkOnlyActive").checked;
       const body = document.getElementById("bsKhanhTableBody");
@@ -3124,16 +3210,16 @@
       const sumDvThuoc = tot.G + tot.H + tot.I + tot.J;
 
       document.getElementById("kpiTdTongK").textContent = formatVND(tot.K);
-      document.getElementById("kpiTdSubRevenue").textContent = `BS (C→F): ${formatNumber(sumBs)} | DV & Thuốc (G→J): ${formatNumber(sumDvThuoc)}`;
+      document.getElementById("kpiTdSubRevenue").textContent = `BS: ${formatNumber(sumBs)} | DV & Thuốc: ${formatNumber(sumDvThuoc)}`;
 
       document.getElementById("kpiTdTongL").textContent = formatVND(tot.L);
-      document.getElementById("kpiTdSubLM").textContent = `Nhận (L): ${formatNumber(tot.L)} | Nhận CK (M): ${formatNumber(tot.M)}`;
+      document.getElementById("kpiTdSubLM").textContent = `Nhận: ${formatNumber(tot.L)} | Nhận CK: ${formatNumber(tot.M)}`;
 
       document.getElementById("kpiTdTongNO").textContent = formatVND(tot.N + tot.O);
-      document.getElementById("kpiTdSubNO").textContent = `Chi Tiền Mặt (N): ${formatNumber(tot.N)} | Chi CK (O): ${formatNumber(tot.O)}`;
+      document.getElementById("kpiTdSubNO").textContent = `Chi Tiền Mặt: ${formatNumber(tot.N)} | Chi CK: ${formatNumber(tot.O)}`;
 
       document.getElementById("kpiTdTongPQ").textContent = formatVND(tot.P + tot.Q);
-      document.getElementById("kpiTdSubPQ").textContent = `Thực Nhận TM (P): ${formatNumber(tot.P)} | Nộp CK (Q): ${formatNumber(tot.Q)}`;
+      document.getElementById("kpiTdSubPQ").textContent = `Thực Nhận TM: ${formatNumber(tot.P)} | Nộp CK: ${formatNumber(tot.Q)}`;
 
       const onlyActive = document.getElementById("chkTdOnlyActive").checked;
       const tbody = document.getElementById("tanDaTableBody");
@@ -3228,6 +3314,9 @@
       document.getElementById("viewBsKhanh").classList.toggle("hidden", target !== "BS KHANH");
       document.getElementById("viewTanDaQ5").classList.toggle("hidden", target !== "TAN DA Q5");
 
+      if (target !== "CHI PHI CHI TIẾT" && state.cpTableExpanded) {
+        toggleCpTableExpand(false);
+      }
       if (target !== "TAN DA Q5" && state.tdTableExpanded) {
         toggleTdTableExpand(false);
       }
@@ -3863,15 +3952,25 @@
       document.getElementById("btnTdNextDay").addEventListener("click", () => stepTdDay(1));
       document.getElementById("formTanDaQ5").addEventListener("submit", handleSaveTanDaQ5);
 
+      // Sự kiện Phóng to / Thu nhỏ Bảng Tổng Hợp Thu Chi Theo Ngày
+      document.getElementById("btnCpZoomOut").addEventListener("click", () => setCpTableZoom(state.cpZoomPercent - 10));
+      document.getElementById("btnCpZoomIn").addEventListener("click", () => setCpTableZoom(state.cpZoomPercent + 10));
+      document.getElementById("btnCpZoomReset").addEventListener("click", () => setCpTableZoom(100));
+      document.getElementById("btnCpExpandTable").addEventListener("click", () => toggleCpTableExpand());
+
       // Sự kiện Phóng to / Thu nhỏ bảng Tản Đà Quận 5
       document.getElementById("btnTdZoomOut").addEventListener("click", () => setTdTableZoom(state.tdZoomPercent - 10));
       document.getElementById("btnTdZoomIn").addEventListener("click", () => setTdTableZoom(state.tdZoomPercent + 10));
       document.getElementById("btnTdZoomReset").addEventListener("click", () => setTdTableZoom(100));
       document.getElementById("btnTdExpandTable").addEventListener("click", () => toggleTdTableExpand());
-      document.getElementById("tdExpandBackdrop").addEventListener("click", () => toggleTdTableExpand(false));
+      document.getElementById("tdExpandBackdrop").addEventListener("click", () => {
+        if (state.cpTableExpanded) toggleCpTableExpand(false);
+        if (state.tdTableExpanded) toggleTdTableExpand(false);
+      });
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && state.tdTableExpanded) {
-          toggleTdTableExpand(false);
+        if (e.key === "Escape") {
+          if (state.cpTableExpanded) toggleCpTableExpand(false);
+          if (state.tdTableExpanded) toggleTdTableExpand(false);
         }
       });
 
