@@ -328,7 +328,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight">Clinic Cashflow Terminal</h1>
-            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">XML Patcher v3.3</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">XML Patcher v3.4 • Drive</span>
           </div>
           <p id="fileStatusText" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[260px] sm:max-w-md">
             Chưa nạp tệp báo cáo (.xlsx) — Kéo thả hoặc bấm Mở File
@@ -928,7 +928,7 @@
         <div class="space-y-1">
           <div class="text-sm font-bold text-teal-600 dark:text-teal-300">File Excel hiện tại chưa có sheet "TIỀN KHÁM"</div>
           <p class="text-xs text-slate-600 dark:text-slate-300">
-            Bạn có thể khởi tạo ngay sheet <strong>TIỀN KHÁM</strong> (đầy đủ cột C→Q và các công thức tự động cho Tản Đà Quận 5) trực tiếp vào tệp Excel đang mở.
+            Bạn có thể khởi tạo ngay sheet <strong>TIỀN KHÁM</strong> (đầy đủ cột C→R, gồm mục Giày + Nẹp ở cột K và các công thức tự động cho Tản Đà Quận 5) trực tiếp vào tệp Excel đang mở.
           </p>
         </div>
         <button type="button" id="btnCreateTienKhamSheet" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-teal-600/20 transition cursor-pointer">
@@ -942,42 +942,42 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Tổng Doanh Thu (Cột K)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C:J)</span>
+              <span>Tổng Biên Lai (Cột L)</span>
+              <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">SUM(C:K)</span>
             </div>
-            <div id="kpiTdTongK" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
-            <div id="kpiTdSubRevenue" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">BS (C→F): 0 | DV &amp; Thuốc (G→J): 0</div>
+            <div id="kpiTdTongL" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0 ₫</div>
+            <div id="kpiTdSubRevenue" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">BS (C→F): 0 | DV, Thuốc &amp; Giày+Nẹp (G→K): 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Nhận (L) &amp; Nhận CK (M)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">L = K - M</span>
+              <span>Nhận TM (M) &amp; Nhận CK (N)</span>
+              <span class="font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">M = L - N</span>
             </div>
-            <div id="kpiTdTongL" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
-            <div id="kpiTdSubLM" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nhận (L): 0 | Nhận CK (M): 0</div>
+            <div id="kpiTdTongM" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">0 ₫</div>
+            <div id="kpiTdSubMN" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nhận TM (M): 0 | Nhận CK (N): 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Chi Tiền Mặt (N) &amp; Chi CK (O)</span>
+              <span>Chi Tiền Mặt (O) &amp; Chi CK (P)</span>
               <span class="font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">200k*(E/300k)</span>
             </div>
-            <div id="kpiTdTongNO" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
-            <div id="kpiTdSubNO" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi Tiền Mặt (N): 0 | Chi CK (O): 0</div>
+            <div id="kpiTdTongOP" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">0 ₫</div>
+            <div id="kpiTdSubOP" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Chi Tiền Mặt (O): 0 | Chi CK (P): 0</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Thực Nhận Ròng (P + Q)</span>
-              <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">(L-N) + (M-O)</span>
+              <span>Thực Nhận Ròng (Q + R)</span>
+              <span class="font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">(M-O) + (N-P)</span>
             </div>
-            <div id="kpiTdTongPQ" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
-            <div id="kpiTdSubPQ" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Thực Nhận TM (P): 0 | Nộp CK (Q): 0</div>
+            <div id="kpiTdTongQR" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">0 ₫</div>
+            <div id="kpiTdSubQR" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Thực Nhận TM (Q): 0 | Nộp CK (R): 0</div>
           </div>
         </div>
 
-        <!-- BỐ CỤC 2 CỘT: TRÁI (FORM NHẬP TẢN ĐÀ Q5) - PHẢI (BẢNG TỔNG HỢP C→Q) -->
+        <!-- BỐ CỤC 2 CỘT: TRÁI (FORM NHẬP TẢN ĐÀ Q5) - PHẢI (BẢNG TỔNG HỢP C→R) -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
           <!-- CỘT TRÁI (5/12): FORM NHẬP LIỆU TIỀN KHÁM -->
@@ -988,7 +988,7 @@
                   <h3 class="font-bold text-sm">Nhập Số Liệu Ngày — Tản Đà Quận 5</h3>
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">Sheet TIỀN KHÁM</span>
                 </div>
-                <p id="tdRowRangeLabel" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tự động đồng bộ công thức cột K, L, N, P, Q</p>
+                <p id="tdRowRangeLabel" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tự động đồng bộ công thức cột L, M, O, Q, R</p>
               </div>
             </div>
 
@@ -1006,7 +1006,7 @@
             <div class="p-3.5 rounded-xl bg-teal-500/5 border border-teal-500/20 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider">1. Tiền Khám Bác Sĩ (Cột C → F)</span>
-                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột K</span>
+                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột L</span>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -1031,11 +1031,11 @@
               </div>
             </div>
 
-            <!-- NHÓM 2: DỊCH VỤ & THUỐC (CỘT G -> J) -->
+            <!-- NHÓM 2: DỊCH VỤ, THUỐC & GIÀY + NẸP (CỘT G -> K) -->
             <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">2. Dịch Vụ Chuyên Môn &amp; Thuốc (Cột G → J)</span>
-                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột K</span>
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">2. Dịch Vụ, Thuốc &amp; Giày + Nẹp (Cột G → K)</span>
+                <span class="text-[10px] font-mono text-slate-400">Cộng vào Cột L</span>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -1054,25 +1054,29 @@
                   <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Thuốc <span class="font-mono text-[10px] text-slate-400">(Cột J)</span></label>
                   <input type="text" id="tdInThuoc" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 </div>
+                <div class="col-span-2">
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Giày + Nẹp <span class="font-mono text-[10px] text-slate-400">(Cột K)</span></label>
+                  <input type="text" id="tdInGiayNep" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
               </div>
             </div>
 
-            <!-- NHÓM 3: CHUYỂN KHOẢN (M) & CHI / KHẤU TRỪ CK (O) -->
+            <!-- NHÓM 3: CHUYỂN KHOẢN (N) & CHI / KHẤU TRỪ CK (P) -->
             <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
-              <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">3. Đối Trừ Thanh Toán &amp; Chi CK (Cột M &amp; O)</div>
+              <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">3. Đối Trừ Thanh Toán &amp; Chi CK (Cột N &amp; P)</div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhận CK <span class="font-mono text-[10px] text-blue-500">(Cột M)</span></label>
-                  <input type="text" id="tdInColM" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhận CK <span class="font-mono text-[10px] text-blue-500">(Cột N)</span></label>
+                  <input type="text" id="tdInColN" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Chi CK / Giảm trừ <span class="font-mono text-[10px] text-rose-500">(Cột O)</span></label>
-                  <input type="text" id="tdInColO" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                  <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Chi CK / Giảm trừ <span class="font-mono text-[10px] text-rose-500">(Cột P)</span></label>
+                  <input type="text" id="tdInColP" inputmode="numeric" placeholder="0" class="td-input w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-mono font-semibold focus:ring-2 focus:ring-rose-500 focus:outline-none" />
                 </div>
               </div>
             </div>
 
-            <!-- BẢNG XEM TRƯỚC 5 CỘT CÔNG THỨC TỰ ĐỘNG (K, L, N, P, Q) -->
+            <!-- BẢNG XEM TRƯỚC 5 CỘT CÔNG THỨC TỰ ĐỘNG (L, M, O, Q, R) -->
             <div class="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700 space-y-2.5">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-400">Công Thức Tự Động Tính (Real-time)</span>
@@ -1080,24 +1084,24 @@
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Cột K = SUM(C:J)</div>
-                  <div id="tdPrevK" class="font-bold font-mono text-emerald-400 tabular-nums mt-0.5">0 ₫</div>
+                  <div class="text-[10px] text-slate-400 font-mono">Tổng Biên Lai (L) = SUM(C:K)</div>
+                  <div id="tdPrevL" class="font-bold font-mono text-emerald-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Nhận (L) = K - M</div>
-                  <div id="tdPrevL" class="font-bold font-mono text-blue-400 tabular-nums mt-0.5">0 ₫</div>
+                  <div class="text-[10px] text-slate-400 font-mono">Nhận TM (M) = L - N</div>
+                  <div id="tdPrevM" class="font-bold font-mono text-blue-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Chi Tiền Mặt (N) = 200k*(E/300k)</div>
-                  <div id="tdPrevN" class="font-bold font-mono text-rose-400 tabular-nums mt-0.5">0 ₫</div>
+                  <div class="text-[10px] text-slate-400 font-mono">Chi Tiền Mặt (O) = 200k*(E/300k)</div>
+                  <div id="tdPrevO" class="font-bold font-mono text-rose-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70">
-                  <div class="text-[10px] text-slate-400 font-mono">Thực Nhận TM (P) = L - N</div>
-                  <div id="tdPrevP" class="font-bold font-mono text-amber-400 tabular-nums mt-0.5">0 ₫</div>
+                  <div class="text-[10px] text-slate-400 font-mono">Thực Nhận TM (Q) = M - O</div>
+                  <div id="tdPrevQ" class="font-bold font-mono text-amber-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/70 sm:col-span-2">
-                  <div class="text-[10px] text-slate-400 font-mono">Nộp CK (Q) = M - O</div>
-                  <div id="tdPrevQ" class="font-bold font-mono text-purple-400 tabular-nums mt-0.5">0 ₫</div>
+                  <div class="text-[10px] text-slate-400 font-mono">Nộp CK (R) = N - P</div>
+                  <div id="tdPrevR" class="font-bold font-mono text-purple-400 tabular-nums mt-0.5">0 ₫</div>
                 </div>
               </div>
             </div>
@@ -1107,12 +1111,12 @@
             </button>
           </form>
 
-          <!-- CỘT PHẢI (7/12): BẢNG DỮ LIỆU CHI TIẾT CÁC NGÀY (C -> Q) -->
+          <!-- CỘT PHẢI (7/12): BẢNG DỮ LIỆU CHI TIẾT CÁC NGÀY (C -> R) -->
           <div id="tdTableCard" class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all duration-200">
             <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <h3 class="font-bold text-sm">Bảng Chi Tiết Tiền Khám Theo Ngày — Tản Đà Quận 5</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào dòng ngày để sửa • Dùng nút thu nhỏ / phóng to để điều chỉnh góc nhìn cột C → Q</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Nhấp vào dòng ngày để sửa • Dùng nút thu nhỏ / phóng to để điều chỉnh góc nhìn cột C → R</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <!-- BỘ ĐIỀU KHIỂN PHÓNG TO / THU NHỎ TỶ LỆ BẢNG -->
@@ -1158,13 +1162,14 @@
                     <th class="text-right">Thay Băng (H)</th>
                     <th class="text-right">Chích Truyền (I)</th>
                     <th class="text-right">Thuốc (J)</th>
-                    <th class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">Tổng (K)</th>
-                    <th class="text-right text-blue-600 dark:text-blue-400 bg-blue-500/5">Nhận (L)</th>
-                    <th class="text-right">Nhận CK (M)</th>
-                    <th class="text-right text-rose-600 dark:text-rose-400 bg-rose-500/5">Chi Tiền Mặt (N)</th>
-                    <th class="text-right">Chi CK (O)</th>
-                    <th class="text-right text-amber-600 dark:text-amber-400 bg-amber-500/5">Thực Nhận TM (P)</th>
-                    <th class="text-right text-purple-600 dark:text-purple-400 bg-purple-500/5">Nộp CK (Q)</th>
+                    <th class="text-right">Giày + Nẹp (K)</th>
+                    <th class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">Tổng Biên Lai (L)</th>
+                    <th class="text-right text-blue-600 dark:text-blue-400 bg-blue-500/5">Nhận TM (M)</th>
+                    <th class="text-right">Nhận CK (N)</th>
+                    <th class="text-right text-rose-600 dark:text-rose-400 bg-rose-500/5">Chi Tiền Mặt (O)</th>
+                    <th class="text-right">Chi CK (P)</th>
+                    <th class="text-right text-amber-600 dark:text-amber-400 bg-amber-500/5">Thực Nhận TM (Q)</th>
+                    <th class="text-right text-purple-600 dark:text-purple-400 bg-purple-500/5">Nộp CK (R)</th>
                   </tr>
                 </thead>
                 <tbody id="tanDaTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums"></tbody>
@@ -1182,12 +1187,12 @@
   <script>
     /**
      * =========================================================================
-     * CLINIC CASHFLOW TERMINAL — XML EXCEL ENGINE v3.3
+     * CLINIC CASHFLOW TERMINAL — XML EXCEL ENGINE v3.4 (+ Google Drive OAuth 2.0)
      * Hỗ trợ đồng thời:
      * 1. CHI PHI CHI TIẾT (Him Lam)
      * 2. BS KHANH (Him Lam)
-     * 3. TIỀN KHÁM — Tản Đà Quận 5 (Cột C..J nhập liệu, K=SUM(C:J), L=K-M,
-     *    N=200000*(E/300000), P=L-N, Q=M-O)
+     * 3. TIỀN KHÁM — Tản Đà Quận 5 (Cột C..K nhập liệu gồm Giày + Nẹp tại K,
+     *    L=SUM(C:K), M=L-N, O=200000*(E/300000), Q=M-O, R=N-P)
      * =========================================================================
      */
 
@@ -1557,6 +1562,9 @@
           cellEl.appendChild(fNode);
         }
       }
+      fNode.removeAttribute("t");
+      fNode.removeAttribute("si");
+      fNode.removeAttribute("ref");
       fNode.textContent = formulaStr;
 
       let vNode = cellEl.getElementsByTagNameNS(NS_MAIN, "v")[0];
@@ -1910,8 +1918,8 @@
         const headers = {
           A: "STT", B: "NGÀY", C: "BS KHANH", D: "BS CHƯƠNG", E: "BS AN", F: "BÁC SĨ HẢI",
           G: "TẬP VLTL", H: "THAY BĂNG - CẮT CHỈ", I: "CÔNG CHÍCH - TRUYỀN", J: "THUỐC",
-          K: "TỔNG CỘNG", L: "NHẬN (K-M)", M: "NHẬN CK",
-          N: "CHI TIỀN MẶT", O: "CHI CK", P: "THỰC NHẬN TM (L-N)", Q: "NỘP CK (M-O)"
+          K: "GIÀY + NẸP", L: "TỔNG BIÊN LAI", M: "TIỀN MẶT (L-N)", N: "CK",
+          O: "CHI TIỀN MẶT", P: "CHI CK", Q: "THỰC NHẬN TM (M-O)", R: "NỘP CK (N-P)"
         };
         Object.entries(headers).forEach(([col, label]) => writeStringCell(docTk, `${col}3`, label));
 
@@ -1924,16 +1932,16 @@
           const r = 3 + d;
           writeDirectInputCell(docTk, `A${r}`, d, false);
           writeDirectInputCell(docTk, `B${r}`, dateToExcelSerial(yr, mo, d), false);
-          writeFormulaCell(docTk, `K${r}`, `SUM(C${r}:J${r})`, 0);
-          writeFormulaCell(docTk, `L${r}`, `K${r}-M${r}`, 0);
-          writeFormulaCell(docTk, `N${r}`, `200000*(E${r}/300000)`, 0);
-          writeFormulaCell(docTk, `P${r}`, `L${r}-N${r}`, 0);
+          writeFormulaCell(docTk, `L${r}`, `SUM(C${r}:K${r})`, 0);
+          writeFormulaCell(docTk, `M${r}`, `L${r}-N${r}`, 0);
+          writeFormulaCell(docTk, `O${r}`, `200000*(E${r}/300000)`, 0);
           writeFormulaCell(docTk, `Q${r}`, `M${r}-O${r}`, 0);
+          writeFormulaCell(docTk, `R${r}`, `N${r}-P${r}`, 0);
         }
 
         const totalR = 4 + daysInMonth;
         writeStringCell(docTk, `B${totalR}`, "TỔNG CỘNG");
-        ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].forEach((col) => {
+        ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].forEach((col) => {
           writeFormulaCell(docTk, `${col}${totalR}`, `SUM(${col}4:${col}${totalR - 1})`, 0);
         });
 
@@ -2164,21 +2172,22 @@
           const H = readCell(docTk, `H${r}`).value; // Thay Băng - Cắt Chỉ
           const I = readCell(docTk, `I${r}`).value; // Công chích - Truyền
           const J = readCell(docTk, `J${r}`).value; // Thuốc
-          const M = readCell(docTk, `M${r}`).value; // Chuyển khoản (để tính L = K - M và Q = M - O)
-          const O = readCell(docTk, `O${r}`).value; // Chi CK / Giảm trừ (để tính Q = M - O)
+          const K = readCell(docTk, `K${r}`).value; // Giày + Nẹp
+          const N = readCell(docTk, `N${r}`).value; // Chuyển khoản (để tính M = L - N và R = N - P)
+          const P = readCell(docTk, `P${r}`).value; // Chi CK / Giảm trừ (để tính R = N - P)
 
-          const K = C + D + E + F + G + H + I + J; // =SUM(C:J)
-          const L = K - M;                         // =K-M
-          const N = 200000 * (E / 300000);         // =200000*(E/300000)
-          const P = L - N;                         // =L-N
-          const Q = M - O;                         // =M-O
+          const L = C + D + E + F + G + H + I + J + K; // =SUM(C:K)
+          const M = L - N;                             // =L-N
+          const O = 200000 * (E / 300000);             // =200000*(E/300000)
+          const Q = M - O;                             // =M-O
+          const R = N - P;                             // =N-P
 
           state.tienKhamDays.push({
             row: r,
             dateSerial: bCell.value,
             dateLabel,
-            C, D, E, F, G, H, I, J,
-            K, L, M, N, O, P, Q
+            C, D, E, F, G, H, I, J, K,
+            L, M, N, O, P, Q, R
           });
         });
 
@@ -2188,8 +2197,8 @@
           for (let r = lastDayRow + 1; r <= Math.min(maxR, lastDayRow + 5); r++) {
             const aNorm = normalizeVi(readCell(docTk, `A${r}`).text);
             const bNorm = normalizeVi(readCell(docTk, `B${r}`).text);
-            const kCell = readCell(docTk, `K${r}`);
-            if (aNorm.includes("TONG") || bNorm.includes("TONG") || (kCell.hasFormula && kCell.formula.toUpperCase().includes("SUM"))) {
+            const lCell = readCell(docTk, `L${r}`);
+            if (aNorm.includes("TONG") || bNorm.includes("TONG") || (lCell.hasFormula && lCell.formula.toUpperCase().includes("SUM"))) {
               state.tienKhamTotalRow = r;
               break;
             }
@@ -2291,50 +2300,36 @@
       // 4. TIỀN KHÁM (Tản Đà Quận 5)
       const docTk = state.docs.tienKham;
       if (docTk && state.tienKhamDays.length > 0) {
-        const tkTotals = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: 0, N: 0, O: 0, P: 0, Q: 0 };
+        const tkTotals = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: 0, N: 0, O: 0, P: 0, Q: 0, R: 0 };
 
         state.tienKhamDays.forEach((day) => {
           const r = day.row;
-          day.K = day.C + day.D + day.E + day.F + day.G + day.H + day.I + day.J;
-          day.L = day.K - day.M;
-          day.N = 200000 * (day.E / 300000);
-          day.P = day.L - day.N;
+          day.L = day.C + day.D + day.E + day.F + day.G + day.H + day.I + day.J + day.K;
+          day.M = day.L - day.N;
+          day.O = 200000 * (day.E / 300000);
           day.Q = day.M - day.O;
+          day.R = day.N - day.P;
 
-          // Bảo toàn công thức gốc nếu đã có <f>, hoặc ghi chuẩn công thức nếu ô trống
-          const ensureFormulaAndCache = (col, defaultFormula, val) => {
-            const cellInfo = readCell(docTk, `${col}${r}`);
-            if (cellInfo.hasFormula) {
-              updateFormulaCache(docTk, `${col}${r}`, val);
-            } else {
-              writeFormulaCell(docTk, `${col}${r}`, defaultFormula, val);
-            }
-          };
-
-          ensureFormulaAndCache("K", `SUM(C${r}:J${r})`, day.K);
-          ensureFormulaAndCache("L", `K${r}-M${r}`, day.L);
-          ensureFormulaAndCache("N", `200000*(E${r}/300000)`, day.N);
-          ensureFormulaAndCache("P", `L${r}-N${r}`, day.P);
-          ensureFormulaAndCache("Q", `M${r}-O${r}`, day.Q);
+          // Đồng bộ trực tiếp công thức chuẩn cho L (Tổng Biên Lai gồm cả K), M, O, Q, R
+          writeFormulaCell(docTk, `L${r}`, `SUM(C${r}:K${r})`, day.L);
+          writeFormulaCell(docTk, `M${r}`, `L${r}-N${r}`, day.M);
+          writeFormulaCell(docTk, `O${r}`, `200000*(E${r}/300000)`, day.O);
+          writeFormulaCell(docTk, `Q${r}`, `M${r}-O${r}`, day.Q);
+          writeFormulaCell(docTk, `R${r}`, `N${r}-P${r}`, day.R);
 
           Object.keys(tkTotals).forEach((col) => {
             tkTotals[col] += day[col] || 0;
           });
         });
 
-        // Cập nhật dòng Tổng Cộng của TIỀN KHÁM
+        // Cập nhật dòng Tổng Cộng của TIỀN KHÁM (luôn cộng đúng dải dòng ngày cho C..R)
         if (state.tienKhamTotalRow) {
           const firstR = state.tienKhamDays[0].row;
           const lastR = state.tienKhamDays[state.tienKhamDays.length - 1].row;
           const totR = state.tienKhamTotalRow;
 
           Object.keys(tkTotals).forEach((col) => {
-            const cellInfo = readCell(docTk, `${col}${totR}`);
-            if (cellInfo.hasFormula) {
-              updateFormulaCache(docTk, `${col}${totR}`, tkTotals[col]);
-            } else {
-              writeFormulaCell(docTk, `${col}${totR}`, `SUM(${col}${firstR}:${col}${lastR})`, tkTotals[col]);
-            }
+            writeFormulaCell(docTk, `${col}${totR}`, `SUM(${col}${firstR}:${col}${lastR})`, tkTotals[col]);
           });
         }
       }
@@ -2878,8 +2873,9 @@
       document.getElementById("tdInThayBang").value = formatNumber(day.H);
       document.getElementById("tdInChichTruyen").value = formatNumber(day.I);
       document.getElementById("tdInThuoc").value = formatNumber(day.J);
-      document.getElementById("tdInColM").value = formatNumber(day.M);
-      document.getElementById("tdInColO").value = formatNumber(day.O);
+      document.getElementById("tdInGiayNep").value = formatNumber(day.K);
+      document.getElementById("tdInColN").value = formatNumber(day.N);
+      document.getElementById("tdInColP").value = formatNumber(day.P);
 
       updateTdPreview();
     }
@@ -2893,39 +2889,40 @@
       const H = parseMoney(document.getElementById("tdInThayBang").value);
       const I = parseMoney(document.getElementById("tdInChichTruyen").value);
       const J = parseMoney(document.getElementById("tdInThuoc").value);
-      const M = parseMoney(document.getElementById("tdInColM").value);
-      const O = parseMoney(document.getElementById("tdInColO").value);
+      const K = parseMoney(document.getElementById("tdInGiayNep").value);
+      const N = parseMoney(document.getElementById("tdInColN").value);
+      const P = parseMoney(document.getElementById("tdInColP").value);
 
-      // Các công thức theo đúng đặc tả:
-      // K = SUM(C:J)
-      // L = K - M
-      // N = 200000 * (E / 300000)
-      // P = L - N
+      // Các công thức theo đúng cấu trúc sheet TIỀN KHÁM (đã thêm cột K: Giày + Nẹp):
+      // L = SUM(C:K)
+      // M = L - N
+      // O = 200000 * (E / 300000)
       // Q = M - O
-      const K = C + D + E + F + G + H + I + J;
-      const L = K - M;
-      const N = 200000 * (E / 300000);
-      const P = L - N;
+      // R = N - P
+      const L = C + D + E + F + G + H + I + J + K;
+      const M = L - N;
+      const O = 200000 * (E / 300000);
       const Q = M - O;
+      const R = N - P;
 
       const visits = E / 300000;
       document.getElementById("tdBsAnVisits").textContent =
         Number.isInteger(visits) ? `${visits} ca` : `${visits.toFixed(1)} ca`;
 
-      document.getElementById("tdPrevK").textContent = formatVND(K);
-      const prevLEl = document.getElementById("tdPrevL");
-      prevLEl.textContent = formatVND(L);
-      prevLEl.className = `font-bold font-mono tabular-nums mt-0.5 ${L < 0 ? "text-rose-400" : "text-blue-400"}`;
+      document.getElementById("tdPrevL").textContent = formatVND(L);
+      const prevMEl = document.getElementById("tdPrevM");
+      prevMEl.textContent = formatVND(M);
+      prevMEl.className = `font-bold font-mono tabular-nums mt-0.5 ${M < 0 ? "text-rose-400" : "text-blue-400"}`;
 
-      document.getElementById("tdPrevN").textContent = formatVND(N);
-
-      const prevPEl = document.getElementById("tdPrevP");
-      prevPEl.textContent = formatVND(P);
-      prevPEl.className = `font-bold font-mono tabular-nums mt-0.5 ${P < 0 ? "text-rose-400" : "text-amber-400"}`;
+      document.getElementById("tdPrevO").textContent = formatVND(O);
 
       const prevQEl = document.getElementById("tdPrevQ");
       prevQEl.textContent = formatVND(Q);
-      prevQEl.className = `font-bold font-mono tabular-nums mt-0.5 ${Q < 0 ? "text-rose-400" : "text-purple-400"}`;
+      prevQEl.className = `font-bold font-mono tabular-nums mt-0.5 ${Q < 0 ? "text-rose-400" : "text-amber-400"}`;
+
+      const prevREl = document.getElementById("tdPrevR");
+      prevREl.textContent = formatVND(R);
+      prevREl.className = `font-bold font-mono tabular-nums mt-0.5 ${R < 0 ? "text-rose-400" : "text-purple-400"}`;
     }
 
     function handleSaveTanDaQ5(e) {
@@ -2947,10 +2944,11 @@
       day.H = parseMoney(document.getElementById("tdInThayBang").value);
       day.I = parseMoney(document.getElementById("tdInChichTruyen").value);
       day.J = parseMoney(document.getElementById("tdInThuoc").value);
-      day.M = parseMoney(document.getElementById("tdInColM").value);
-      day.O = parseMoney(document.getElementById("tdInColO").value);
+      day.K = parseMoney(document.getElementById("tdInGiayNep").value);
+      day.N = parseMoney(document.getElementById("tdInColN").value);
+      day.P = parseMoney(document.getElementById("tdInColP").value);
 
-      // Ghi 10 cột nhập liệu xuống XML của dòng ngày này
+      // Ghi 11 cột nhập liệu xuống XML của dòng ngày này
       writeDirectInputCell(docTk, `C${rowNum}`, day.C, true);
       writeDirectInputCell(docTk, `D${rowNum}`, day.D, true);
       writeDirectInputCell(docTk, `E${rowNum}`, day.E, true);
@@ -2959,15 +2957,16 @@
       writeDirectInputCell(docTk, `H${rowNum}`, day.H, true);
       writeDirectInputCell(docTk, `I${rowNum}`, day.I, true);
       writeDirectInputCell(docTk, `J${rowNum}`, day.J, true);
-      writeDirectInputCell(docTk, `M${rowNum}`, day.M, true);
-      writeDirectInputCell(docTk, `O${rowNum}`, day.O, true);
+      writeDirectInputCell(docTk, `K${rowNum}`, day.K, true);
+      writeDirectInputCell(docTk, `N${rowNum}`, day.N, true);
+      writeDirectInputCell(docTk, `P${rowNum}`, day.P, true);
 
       recalculateAllFormulas();
       renderAllUI();
 
       showToast(
         `Đã lưu Tản Đà Q5 — ${day.dateLabel}`,
-        `Tổng (K${rowNum}) = ${formatVND(day.K)} | L = ${formatVND(day.L)} | P = ${formatVND(day.P)} | Q = ${formatVND(day.Q)}.`,
+        `Tổng Biên Lai (L${rowNum}) = ${formatVND(day.L)} | M = ${formatVND(day.M)} | Q = ${formatVND(day.Q)} | R = ${formatVND(day.R)}.`,
         "success"
       );
     }
@@ -3192,7 +3191,7 @@
       missingBanner.classList.add("hidden");
       mainContent.classList.remove("hidden");
 
-      const tot = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: 0, N: 0, O: 0, P: 0, Q: 0 };
+      const tot = { C: 0, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: 0, N: 0, O: 0, P: 0, Q: 0, R: 0 };
       state.tienKhamDays.forEach((d) => {
         Object.keys(tot).forEach((k) => {
           tot[k] += d[k] || 0;
@@ -3200,24 +3199,24 @@
       });
 
       const sumBs = tot.C + tot.D + tot.E + tot.F;
-      const sumDvThuoc = tot.G + tot.H + tot.I + tot.J;
-
-      document.getElementById("kpiTdTongK").textContent = formatVND(tot.K);
-      document.getElementById("kpiTdSubRevenue").textContent = `BS (C→F): ${formatNumber(sumBs)} | DV & Thuốc (G→J): ${formatNumber(sumDvThuoc)}`;
+      const sumDvThuocGiayNep = tot.G + tot.H + tot.I + tot.J + tot.K;
 
       document.getElementById("kpiTdTongL").textContent = formatVND(tot.L);
-      document.getElementById("kpiTdSubLM").textContent = `Nhận (L): ${formatNumber(tot.L)} | Nhận CK (M): ${formatNumber(tot.M)}`;
+      document.getElementById("kpiTdSubRevenue").textContent = `BS (C→F): ${formatNumber(sumBs)} | DV, Thuốc & Giày+Nẹp (G→K): ${formatNumber(sumDvThuocGiayNep)}`;
 
-      document.getElementById("kpiTdTongNO").textContent = formatVND(tot.N + tot.O);
-      document.getElementById("kpiTdSubNO").textContent = `Chi Tiền Mặt (N): ${formatNumber(tot.N)} | Chi CK (O): ${formatNumber(tot.O)}`;
+      document.getElementById("kpiTdTongM").textContent = formatVND(tot.M);
+      document.getElementById("kpiTdSubMN").textContent = `Nhận TM (M): ${formatNumber(tot.M)} | Nhận CK (N): ${formatNumber(tot.N)}`;
 
-      document.getElementById("kpiTdTongPQ").textContent = formatVND(tot.P + tot.Q);
-      document.getElementById("kpiTdSubPQ").textContent = `Thực Nhận TM (P): ${formatNumber(tot.P)} | Nộp CK (Q): ${formatNumber(tot.Q)}`;
+      document.getElementById("kpiTdTongOP").textContent = formatVND(tot.O + tot.P);
+      document.getElementById("kpiTdSubOP").textContent = `Chi Tiền Mặt (O): ${formatNumber(tot.O)} | Chi CK (P): ${formatNumber(tot.P)}`;
+
+      document.getElementById("kpiTdTongQR").textContent = formatVND(tot.Q + tot.R);
+      document.getElementById("kpiTdSubQR").textContent = `Thực Nhận TM (Q): ${formatNumber(tot.Q)} | Nộp CK (R): ${formatNumber(tot.R)}`;
 
       const onlyActive = document.getElementById("chkTdOnlyActive").checked;
       const tbody = document.getElementById("tanDaTableBody");
       const list = onlyActive
-        ? state.tienKhamDays.filter((d) => d.K !== 0 || d.M !== 0 || d.O !== 0)
+        ? state.tienKhamDays.filter((d) => d.L !== 0 || d.N !== 0 || d.P !== 0)
         : state.tienKhamDays;
 
       tbody.innerHTML = list
@@ -3233,13 +3232,14 @@
           <td class="text-right">${formatNumber(d.H)}</td>
           <td class="text-right">${formatNumber(d.I)}</td>
           <td class="text-right">${formatNumber(d.J)}</td>
-          <td class="text-right font-bold text-teal-600 dark:text-teal-300 bg-teal-500/10">${formatNumber(d.K)}</td>
-          <td class="text-right font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/5">${formatNumber(d.L)}</td>
-          <td class="text-right">${formatNumber(d.M)}</td>
-          <td class="text-right font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/5">${formatNumber(d.N)}</td>
-          <td class="text-right">${formatNumber(d.O)}</td>
-          <td class="text-right font-bold text-amber-600 dark:text-amber-400 bg-amber-500/5">${formatNumber(d.P)}</td>
-          <td class="text-right font-bold text-purple-600 dark:text-purple-400 bg-purple-500/5">${formatNumber(d.Q)}</td>
+          <td class="text-right">${formatNumber(d.K)}</td>
+          <td class="text-right font-bold text-teal-600 dark:text-teal-300 bg-teal-500/10">${formatNumber(d.L)}</td>
+          <td class="text-right font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/5">${formatNumber(d.M)}</td>
+          <td class="text-right">${formatNumber(d.N)}</td>
+          <td class="text-right font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/5">${formatNumber(d.O)}</td>
+          <td class="text-right">${formatNumber(d.P)}</td>
+          <td class="text-right font-bold text-amber-600 dark:text-amber-400 bg-amber-500/5">${formatNumber(d.Q)}</td>
+          <td class="text-right font-bold text-purple-600 dark:text-purple-400 bg-purple-500/5">${formatNumber(d.R)}</td>
         </tr>
       `
         )
@@ -3257,13 +3257,14 @@
           <td class="text-right">${formatNumber(tot.H)}</td>
           <td class="text-right">${formatNumber(tot.I)}</td>
           <td class="text-right">${formatNumber(tot.J)}</td>
-          <td class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">${formatNumber(tot.K)}</td>
-          <td class="text-right text-blue-600 dark:text-blue-400">${formatNumber(tot.L)}</td>
-          <td class="text-right">${formatNumber(tot.M)}</td>
-          <td class="text-right text-rose-600 dark:text-rose-400">${formatNumber(tot.N)}</td>
-          <td class="text-right">${formatNumber(tot.O)}</td>
-          <td class="text-right text-amber-600 dark:text-amber-400">${formatNumber(tot.P)}</td>
-          <td class="text-right text-purple-600 dark:text-purple-400">${formatNumber(tot.Q)}</td>
+          <td class="text-right">${formatNumber(tot.K)}</td>
+          <td class="text-right text-teal-600 dark:text-teal-300 bg-teal-500/10">${formatNumber(tot.L)}</td>
+          <td class="text-right text-blue-600 dark:text-blue-400">${formatNumber(tot.M)}</td>
+          <td class="text-right">${formatNumber(tot.N)}</td>
+          <td class="text-right text-rose-600 dark:text-rose-400">${formatNumber(tot.O)}</td>
+          <td class="text-right">${formatNumber(tot.P)}</td>
+          <td class="text-right text-amber-600 dark:text-amber-400">${formatNumber(tot.Q)}</td>
+          <td class="text-right text-purple-600 dark:text-purple-400">${formatNumber(tot.R)}</td>
         </tr>
       `;
     }
@@ -3683,7 +3684,7 @@
       }
 
       const keyword = (document.getElementById("driveSearchInput")?.value || "").trim();
-      const escapedKw = keyword.replace(/\/g, "\\").replace(/'/g, "\'");
+      const escapedKw = keyword.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       let query = `(mimeType='${XLSX_MIME_TYPE}' or (name contains '.xlsx' and mimeType != 'application/vnd.google-apps.spreadsheet')) and trashed=false`;
       if (escapedKw) {
         query += ` and name contains '${escapedKw}'`;
